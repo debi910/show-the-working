@@ -20,6 +20,7 @@ let MODEL = arg("model", "auto");
 const BASELINES = arg("baselines", "B1,B2").split(",");
 const RUNS = Number(arg("runs", "1"));
 const ONLY = arg("cases", ""); // e.g. C01,C02
+const MAX_TOKENS = Number(arg("max-tokens", "16384")); // gpt-oss models spend tokens reasoning before the JSON
 const KEY = process.env.GROQ_API_KEY;
 if (!KEY) {
   console.error("Set GROQ_API_KEY in your shell first.");
@@ -84,7 +85,7 @@ async function call(messages) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, messages, temperature: 0, response_format: { type: "json_object" } }),
+      body: JSON.stringify({ model: MODEL, messages, temperature: 0, max_completion_tokens: MAX_TOKENS, response_format: { type: "json_object" } }),
     });
     if (res.status === 429 || res.status >= 500) {
       const wait = Number(res.headers.get("retry-after")) || 2 ** attempt * 5;
@@ -93,8 +94,10 @@ async function call(messages) {
       continue;
     }
     const body = await res.json();
+    // The model ran out of tokens or broke the JSON format: that is the model's answer failing, so record it and move on.
+    if (res.status === 400 && body?.error?.code === "json_validate_failed") return { content: null, error: `json_validate_failed: ${body.error.failed_generation ?? ""}`.slice(0, 200) };
     if (!res.ok) throw new Error(`${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
-    return body.choices[0].message.content;
+    return { content: body.choices[0].message.content, error: null };
   }
   throw new Error("gave up after repeated rate limits; run the command again later to continue");
 }
@@ -104,10 +107,10 @@ for (const baseline of BASELINES)
     for (const c of cases) {
       const key = `${MODEL}|${baseline}|${c.id}|${run}`;
       if (done.has(key)) continue;
-      const raw = await call(prompt(baseline, c));
+      const { content: raw, error } = await call(prompt(baseline, c));
       let parsed = null;
-      try { parsed = JSON.parse(raw); } catch { /* recorded as unparseable */ }
-      appendFileSync(outFile, JSON.stringify({ model: MODEL, baseline, id: c.id, run, at: new Date().toISOString(), parsed, raw }) + "\n");
-      console.log(`${baseline} run${run} ${c.id}: ${parsed?.percent ?? "?"}`);
+      try { parsed = raw ? JSON.parse(raw) : null; } catch { /* recorded as unparseable */ }
+      appendFileSync(outFile, JSON.stringify({ model: MODEL, baseline, id: c.id, run, at: new Date().toISOString(), maxTokens: MAX_TOKENS, parsed, raw, error }) + "\n");
+      console.log(`${baseline} run${run} ${c.id}: ${parsed?.percent ?? (error ? "no answer (" + error.slice(0, 60) + ")" : "?")}`);
     }
 console.log("done");

@@ -17,3 +17,4 @@ All work was created during the Silicon Valley Buildathon submission period (Nov
 - **22:16** (commit c87c03c) README, MIT licence, GitHub Pages workflow (runs tests before deploying).
 - **23:14** Live on GitHub Pages: https://debi910.github.io/show-the-working/ . Moved the "40% benchmark" label below the bar after seeing it overlap a 60% marker on the live page; README live link.
 - **23:30** Baseline runner: the hard-coded Groq model (llama-3.3-70b-versatile) had been retired (404 model_not_found on first real run). The runner now asks Groq which models the key can use and picks one; `--list` prints them.
+- **23:46** First real baseline run (openai/gpt-oss-120b): B1 finished 60/60; B2 stopped at C07 with Groq's "max completion tokens reached" error. The runner now sets max_completion_tokens 16384 (logged per row; B1 rows ran with Groq's default) and records a JSON failure as a no-answer instead of crashing. The scorer counts no-answers as unparseable.

@@ -51,8 +51,20 @@ for (const k of keys) {
   for (const gname of [...new Set(Object.values(groupOf))]) byGroup[gname] = score(list.filter((r) => groupOf[r.id] === gname));
   summary.results[k] = { model, baseline, runs: Math.max(...list.map((r) => r.run)), overall: score(list), byGroup };
 }
+// Fair comparison: when one baseline has answered fewer cases (e.g. rate limits), also score every baseline on only the cases all of them answered.
+const answered = keys.map((k) => new Set(rows.filter((r) => `${r.model}|${r.baseline}` === k).map((r) => r.id)));
+const common = answered.length ? [...answered[0]].filter((id) => answered.every((s) => s.has(id))).sort() : [];
+summary.common = { cases: common.length, ids: common, results: {} };
+for (const k of keys) summary.common.results[k] = score(rows.filter((r) => `${r.model}|${r.baseline}` === k && common.includes(r.id)));
 writeFileSync(new URL("eval/results/summary.json", root), JSON.stringify(summary, null, 2) + "\n");
 for (const k of keys) {
   const o = summary.results[k].overall;
   console.log(`${k}: in legal range ${o.inRange}/${o.answers} (${o.inRangePct}%), wrong side of 40%: ${o.wrongSideOf40}/${o.benchmarkDecidableAnswers}, gave a range: ${o.gaveARange}, unparseable: ${o.unparseable}`);
+}
+if (common.length && keys.some((k) => summary.results[k].overall.answers !== common.length)) {
+  console.log(`Same ${common.length} cases for every baseline:`);
+  for (const k of keys) {
+    const o = summary.common.results[k];
+    console.log(`  ${k}: in legal range ${o.inRange}/${o.answers} (${o.inRangePct}%), wrong side of 40%: ${o.wrongSideOf40}/${o.benchmarkDecidableAnswers}, mean points outside ${o.meanPointsOutside}`);
+  }
 }

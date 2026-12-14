@@ -272,21 +272,30 @@ function sheetHtml(a: Audit) {
     <p class="hint"><span class="disc">Amber</span> numbers are where the rules leave room (a grade band, a partial value, or a gap). The formula line shows the middle reading.</p>`;
 }
 
-type Overall = { answers: number; inRange: number; inRangePct: number; wrongSideOf40: number; benchmarkDecidableAnswers: number; gaveARange: number; unparseable: number };
+type Overall = { answers: number; inRange: number; inRangePct: number; wrongSideOf40: number; benchmarkDecidableAnswers: number; meanPointsOutside: number; gaveARange: number; unparseable: number };
+type Summary = { results?: Record<string, { model: string; baseline: string; overall: Overall }>; common?: { cases: number; results: Record<string, Overall> } };
+function aiTable(rows: [string, string, Overall][]) {
+  return `<table><thead><tr><th>Prompt</th><th>Answers</th><th>Inside legal range</th><th>Wrong side of 40%</th><th>Points outside (mean)</th><th>Gave a range</th></tr></thead><tbody>${rows
+    .map(
+      ([, b, o]) =>
+        `<tr><td>${b === "B1" ? "Plain question" : "Rules pasted in"}</td><td class="n">${o.answers}</td><td class="n">${o.inRange} (${o.inRangePct}%)</td><td class="n">${o.wrongSideOf40}/${o.benchmarkDecidableAnswers}</td><td class="n">${o.meanPointsOutside}</td><td class="n">${o.gaveARange}</td></tr>`,
+    )
+    .join("")}</tbody></table>`;
+}
 function aiHtml() {
-  const res = (summary as { results?: Record<string, { model: string; baseline: string; overall: Overall }> }).results ?? {};
+  const sm = summary as Summary;
+  const res = sm.results ?? {};
   const keys = Object.keys(res);
-  const body = keys.length
-    ? `<table><thead><tr><th>Model</th><th>Prompt</th><th>Answer inside legal range</th><th>Wrong side of 40%</th><th>Gave a range</th></tr></thead><tbody>${keys
-        .map((k) => {
-          const r = res[k]!;
-          const o = r.overall;
-          return `<tr><td>${esc(r.model)}</td><td>${r.baseline === "B1" ? "plain question" : "rules pasted in"}</td><td class="n">${o.inRange}/${o.answers} (${o.inRangePct}%)</td><td class="n">${o.wrongSideOf40}/${o.benchmarkDecidableAnswers}</td><td class="n">${o.gaveARange}/${o.answers}</td></tr>`;
-        })
-        .join("")}</tbody></table>`
-    : `<p class="pending">Pending: the language-model baseline on the 60 test cases has not been run yet. No numbers are shown until it is.</p>`;
-  return `<div class="card ai noprint"><h2>Why not just ask an AI?</h2>${body}
-    <p class="hint">Same 60 made-up cases, scored against this page's legal range. Script: <code>eval/baseline.mjs</code>, scorer: <code>eval/score.mjs</code>.</p></div>`;
+  if (!keys.length)
+    return `<div class="card ai noprint"><h2>Why not just ask an AI?</h2><p class="pending">Pending: the language-model baseline on the 60 test cases has not been run yet. No numbers are shown until it is.</p></div>`;
+  const model = res[keys[0]!]!.model;
+  const uneven = keys.some((k) => res[k]!.overall.answers !== sm.common?.cases);
+  const fair = uneven && sm.common ? aiTable(keys.map((k) => [k, res[k]!.baseline, sm.common!.results[k]!])) : "";
+  const all = aiTable(keys.map((k) => [k, res[k]!.baseline, res[k]!.overall]));
+  return `<div class="card ai noprint"><h2>Why not just ask an AI?</h2>
+    <p class="sub">We asked <b>${esc(model)}</b> (via Groq, temperature 0) to compute the same made-up test cases, once as a plain question and once with the Gazette rules pasted into the prompt. An answer counts as right if it falls inside this page's legal range.</p>
+    ${fair ? `<h3>Same ${sm.common!.cases} cases for both prompts</h3>${fair}<h3>All answers so far</h3>` : ""}${all}
+    <p class="hint">${uneven ? "The rules-pasted run stopped early at the free tier's rate limit, so compare the first table. " : ""}"Wrong side of 40%" counts only cases where the legal range sits wholly on one side of the line. One run per case. Raw answers: <code>eval/results/baseline_raw.jsonl</code>.</p></div>`;
 }
 
 function resultHtml() {

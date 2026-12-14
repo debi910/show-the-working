@@ -42,7 +42,7 @@ npm run dev       # open the printed localhost URL
 |---|---|---|
 | Unit tests | Hand-worked examples from the rules (combining formula, caps, shortening, onset, lower-limb gap) | 15/15 pass |
 | Independent calculator | A second implementation (`eval/independent/calc.py`) written from the transcription alone, run on the same 60 cases | v1: 22/60 identical ranges. v2 after fixing what the disagreements exposed: **27/60 identical, 60/60 overlapping**. The other 33 differ only because the second calculator rounds at every step, which the Gazette does not ask for (see CHANGELOG). |
-| Language-model baseline | Same 60 cases sent to a Groq-hosted model, once as a plain question (B1) and once with the rules pasted in (B2); scored against the legal range | **Pending**: not run yet. No numbers are claimed until it is. |
+| Language-model baseline | Same cases sent to `openai/gpt-oss-120b` on Groq (temperature 0, one run), once as a plain question (B1) and once with the rules pasted in (B2); scored against the legal range | On the **same 30 cases** (C01–C30, both prompts answered): plain question **2/30 inside the legal range (7%)**, wrong side of 40% in 7/29; rules pasted in **19/30 (63%)**, wrong side of 40% in 1/29. B1 on all 60: 11/60 (18%), with 8 of its 11 hits in the 10 multiple-disability cases. B2 stopped at 30/60 on the free-tier rate limit (run continuing). |
 
 Run the baseline yourself (free Groq key; keep it in your shell, never in the repo):
 

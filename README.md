@@ -2,7 +2,7 @@
 
 **Check the arithmetic behind an Indian locomotor disability percentage, under the rules notified on 18 Nov 2026. See the legal range, the one finding that decides the 40% line, and every step with its clause.**
 
-Live: _link added after the first deploy_
+Live: **https://debi910.github.io/show-the-working/**
 
 In India, a 40% disability figure decides reserved college seats and government posts. Boards can disagree a lot. In one 2026 case a student's arm was certified at 60% and later put at 32% ([Calcutta HC, LiveLaw](https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391)). The new rules ([Gazette S.O. 6289(E)](https://cdnbbsr.s3waas.gov.in/s3e58aea67b01fa747687f038dfde066f6/uploads/2026/12/20261201399308783.pdf), 18 Nov 2026) give the arithmetic. They also leave room: grade bands such as "moderate = up to 2/3", partial values, and one gap where the text never says how to merge two leg scores.
 

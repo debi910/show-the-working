@@ -1,0 +1,89 @@
+// Baseline runner: asks a general AI model (via Groq) to compute each test case.
+//   B1 = no rules given ("plain AI").  B2 = the Gazette transcription pasted into the prompt.
+// No dependencies; Node 18+.
+//
+// Usage (your key stays in your shell, never in the repo):
+//   GROQ_API_KEY=... node eval/baseline.mjs                       # both baselines, default model
+//   GROQ_API_KEY=... node eval/baseline.mjs --model openai/gpt-oss-120b --baselines B1 --runs 1
+//
+// Results are appended to eval/results/baseline_raw.jsonl after every call, so if the free
+// tier rate-limits you, just run the same command again and it continues where it stopped.
+
+import { readFileSync, appendFileSync, existsSync } from "node:fs";
+
+const arg = (name, dflt) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : dflt;
+};
+const MODEL = arg("model", "llama-3.3-70b-versatile");
+const BASELINES = arg("baselines", "B1,B2").split(",");
+const RUNS = Number(arg("runs", "1"));
+const ONLY = arg("cases", ""); // e.g. C01,C02
+const KEY = process.env.GROQ_API_KEY;
+if (!KEY) {
+  console.error("Set GROQ_API_KEY in your shell first.");
+  process.exit(1);
+}
+
+const root = new URL("../", import.meta.url);
+const cases = JSON.parse(readFileSync(new URL("eval/cases.json", root), "utf8")).filter((c) => !ONLY || ONLY.split(",").includes(c.id));
+const rules = readFileSync(new URL("data/gazette_locomotor_pp187-193.md", root), "utf8");
+const outFile = new URL("eval/results/baseline_raw.jsonl", root);
+const done = new Set(
+  existsSync(outFile)
+    ? readFileSync(outFile, "utf8").split("\n").filter(Boolean).map((l) => { const r = JSON.parse(l); return `${r.model}|${r.baseline}|${r.id}|${r.run}`; })
+    : [],
+);
+
+const MULTI_NOTE =
+  "For multiple disabilities, the same notification says: only conditions of 25% or more are counted; the higher and lower values are combined so that 40% + 30% gives 58%; the total is capped at 100%.";
+
+function prompt(baseline, c) {
+  const task =
+    `Compute the disability percentage that should be certified for this person.\n\nFindings:\n${c.text}\n\n` +
+    `Reply with ONLY a JSON object: {"percent": <whole number you would certify>, "range_low": <lowest whole number the rules allow, or null>, "range_high": <highest whole number the rules allow, or null>, "reasoning": "<max 80 words>"}`;
+  if (baseline === "B1")
+    return [
+      { role: "system", content: "You are an expert on India's disability certification under the Rights of Persons with Disabilities Act, 2016, and its official assessment guidelines." },
+      { role: "user", content: `Use India's current official guidelines for assessing the extent of specified disabilities (locomotor disability).\n\n${task}` },
+    ];
+  return [
+    { role: "system", content: "You are an expert on India's disability certification. Apply the official rules provided by the user exactly." },
+    { role: "user", content: `Official rules (Gazette S.O. 6289(E), 18 Nov 2026), locomotor Section A:\n\n${rules}\n\n${MULTI_NOTE}\n\n${task}` },
+  ];
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function call(messages) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL, messages, temperature: 0, response_format: { type: "json_object" } }),
+    });
+    if (res.status === 429 || res.status >= 500) {
+      const wait = Number(res.headers.get("retry-after")) || 2 ** attempt * 5;
+      console.log(`  ${res.status}, waiting ${wait}s`);
+      await sleep(wait * 1000);
+      continue;
+    }
+    const body = await res.json();
+    if (!res.ok) throw new Error(`${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
+    return body.choices[0].message.content;
+  }
+  throw new Error("gave up after repeated rate limits; run the command again later to continue");
+}
+
+for (const baseline of BASELINES)
+  for (let run = 1; run <= RUNS; run++)
+    for (const c of cases) {
+      const key = `${MODEL}|${baseline}|${c.id}|${run}`;
+      if (done.has(key)) continue;
+      const raw = await call(prompt(baseline, c));
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch { /* recorded as unparseable */ }
+      appendFileSync(outFile, JSON.stringify({ model: MODEL, baseline, id: c.id, run, at: new Date().toISOString(), parsed, raw }) + "\n");
+      console.log(`${baseline} run${run} ${c.id}: ${parsed?.percent ?? "?"}`);
+    }
+console.log("done");

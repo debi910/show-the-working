@@ -1,0 +1,14 @@
+# Changelog
+
+All work was created during the Silicon Valley Buildathon submission period (Nov 8 – Dec 15, 2026). Times are IST.
+
+## 2026-12-14
+
+- **22:30** Project started. Transcribed Gazette S.O. 6289(E) (18 Nov 2026), locomotor Section A, printed pp. 187–193 (`data/`).
+- **23:00** v1 rules engine (`src/engine/`): upper and lower extremity, every step cites a Gazette page and clause; legal range (low/high reading of every discretionary rule); deciding-finding search; 15 unit tests.
+- **23:20** Held-out test set: 60 constructed cases (`eval/cases.json`, PROXY: made-up findings, real rules).
+- **23:40** Independent check: a separate calculator was written from the Gazette transcription alone, without access to this code (`eval/independent/`). First comparison: **22/60 identical ranges**, 60/60 overlapping.
+- **23:50** v2 after investigating every disagreement:
+  - Removed a "take the higher of mobility and stability" reading for the lower limb. The Gazette never uses that method; every other merge in Section A uses the combining formula. It had wrongly widened 17 lower-limb ranges (e.g. C22: 30–56 became 46–56).
+  - Part-inch shortening: changed the high reading from "count a part inch as a full inch" to pro rata, which is closer to the text (C45: 9–11 became 9–10).
+  - Result: **27/60 identical**; the other 33 differ only because the independent calculator also rounds at every intermediate step. That convention is not in the Gazette, but in 2 cases (C23, C33) it moves the low end by 2 points, and in C33 it decides the 40% line. Documented as an open question rather than hidden.

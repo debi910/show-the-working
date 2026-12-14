@@ -1,0 +1,2000 @@
+[
+  {
+    "id": "C01",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "hand": {
+          "lossPct": 30
+        }
+      },
+      "strength": {
+        "hand": [
+          1,
+          4
+        ]
+      },
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 3,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": true,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "deformity": "functional"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nhand range of motion: 30% loss (measured)\nMuscle power around hand (MRC): 1, 4\nPrehension: opposition lost against 3 finger(s); spherical grasp (large) lost.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): deformity (functional)."
+  },
+  {
+    "id": "C02",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "wrist": {
+          "lossPct": 10
+        },
+        "hand": {
+          "lossPct": 50
+        }
+      },
+      "strength": {
+        "wrist": [
+          3,
+          3
+        ]
+      },
+      "coordination": [
+        75,
+        100,
+        50
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": {
+          "lossPct": 50
+        },
+        "index": "complete"
+      },
+      "gripLossPct": 20,
+      "pinchLossPct": 20,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "mild"
+      }
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nwrist range of motion: 10% loss (measured)\nhand range of motion: 50% loss (measured)\nMuscle power around wrist (MRC): 3, 3\nCoordinated activities (Form A): loss of 75%, 100%, 50% in 3 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: thumb: 50% loss; index: complete loss.\nGrip strength loss 20%, pinch strength loss 20%.\nAccompanying factors (persistent despite treatment): pain (mild)."
+  },
+  {
+    "id": "C03",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "wrist": {
+          "lossPct": 90
+        },
+        "hand": {
+          "lossPct": 20
+        }
+      },
+      "strength": {
+        "hand": [
+          3,
+          4
+        ]
+      },
+      "coordination": [
+        25
+      ],
+      "prehension": {
+        "oppositionFingersLost": 1,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": true,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 20,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nwrist range of motion: 90% loss (measured)\nhand range of motion: 20% loss (measured)\nMuscle power around hand (MRC): 3, 4\nCoordinated activities (Form A): loss of 25% in 1 of 10 activities; others normal.\nPrehension: opposition lost against 1 finger(s); cylindrical grasp (large) lost.\nHand sensation: normal.\nGrip strength loss 20%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C04",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 40
+        },
+        "elbow": {
+          "lossPct": 60
+        },
+        "hand": {
+          "lossPct": 30
+        }
+      },
+      "strength": {
+        "shoulder": [
+          4,
+          4
+        ],
+        "hand": [
+          4,
+          1
+        ]
+      },
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": {
+          "lossPct": 50
+        },
+        "index": "complete"
+      },
+      "gripLossPct": 60,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: 40% loss (measured)\nelbow range of motion: 60% loss (measured)\nhand range of motion: 30% loss (measured)\nMuscle power around shoulder (MRC): 4, 4\nMuscle power around hand (MRC): 4, 1\nPrehension: normal.\nHand sensation: thumb: 50% loss; index: complete loss.\nGrip strength loss 60%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C05",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 60
+        }
+      },
+      "strength": {},
+      "coordination": [
+        50,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 40,
+      "pinchLossPct": 20,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: 60% loss (measured)\nCoordinated activities (Form A): loss of 50%, 75% in 2 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 40%, pinch strength loss 20%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C06",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 70
+        }
+      },
+      "strength": {
+        "shoulder": [
+          2,
+          3
+        ]
+      },
+      "coordination": [
+        50,
+        25,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 60,
+      "pinchLossPct": 20,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: 70% loss (measured)\nMuscle power around shoulder (MRC): 2, 3\nCoordinated activities (Form A): loss of 50%, 25%, 100% in 3 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 60%, pinch strength loss 20%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C07",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "lossPct": 20
+        }
+      },
+      "strength": {},
+      "coordination": [
+        100,
+        50,
+        25,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 3,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": true,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 20,
+      "pinchLossPct": 20,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nelbow range of motion: 20% loss (measured)\nCoordinated activities (Form A): loss of 100%, 50%, 25%, 75% in 4 of 10 activities; others normal.\nPrehension: opposition lost against 3 finger(s); cylindrical grasp (small) lost.\nHand sensation: normal.\nGrip strength loss 20%, pinch strength loss 20%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C08",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 80
+        },
+        "elbow": {
+          "lossPct": 60
+        },
+        "wrist": {
+          "lossPct": 60
+        },
+        "hand": {
+          "lossPct": 50
+        }
+      },
+      "strength": {
+        "shoulder": [
+          4,
+          2
+        ],
+        "wrist": [
+          3,
+          3
+        ],
+        "hand": [
+          4,
+          4
+        ]
+      },
+      "coordination": [
+        100,
+        50,
+        25,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 1,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": true,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: 80% loss (measured)\nelbow range of motion: 60% loss (measured)\nwrist range of motion: 60% loss (measured)\nhand range of motion: 50% loss (measured)\nMuscle power around shoulder (MRC): 4, 2\nMuscle power around wrist (MRC): 3, 3\nMuscle power around hand (MRC): 4, 4\nCoordinated activities (Form A): loss of 100%, 50%, 25%, 100% in 4 of 10 activities; others normal.\nPrehension: opposition lost against 1 finger(s); spherical grasp (large) lost.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C09",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 50
+        },
+        "wrist": {
+          "lossPct": 70
+        }
+      },
+      "strength": {
+        "shoulder": [
+          3,
+          2
+        ],
+        "wrist": [
+          2,
+          4
+        ]
+      },
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 4,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": true,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "congenital",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition congenital.\nshoulder range of motion: 50% loss (measured)\nwrist range of motion: 70% loss (measured)\nMuscle power around shoulder (MRC): 3, 2\nMuscle power around wrist (MRC): 2, 4\nPrehension: opposition lost against 4 finger(s); cylindrical grasp (large) lost.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C10",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "lossPct": 70
+        },
+        "hand": {
+          "lossPct": 10
+        }
+      },
+      "strength": {
+        "elbow": [
+          3,
+          4
+        ],
+        "hand": [
+          3,
+          1
+        ]
+      },
+      "coordination": [
+        100,
+        75,
+        50,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": {
+          "lossPct": 50
+        },
+        "index": "complete"
+      },
+      "gripLossPct": 20,
+      "pinchLossPct": 50,
+      "dominantSide": true,
+      "onset": "congenital",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition congenital.\nelbow range of motion: 70% loss (measured)\nhand range of motion: 10% loss (measured)\nMuscle power around elbow (MRC): 3, 4\nMuscle power around hand (MRC): 3, 1\nCoordinated activities (Form A): loss of 100%, 75%, 50%, 100% in 4 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: thumb: 50% loss; index: complete loss.\nGrip strength loss 20%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C11",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "lossPct": 30
+        },
+        "wrist": {
+          "lossPct": 90
+        },
+        "hand": {
+          "lossPct": 70
+        }
+      },
+      "strength": {},
+      "coordination": [
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 4,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": true,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": true,
+        "hookLost": true
+      },
+      "handSensation": {
+        "thumb": {
+          "lossPct": 50
+        },
+        "index": "complete"
+      },
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "mild"
+      }
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nelbow range of motion: 30% loss (measured)\nwrist range of motion: 90% loss (measured)\nhand range of motion: 70% loss (measured)\nCoordinated activities (Form A): loss of 75% in 1 of 10 activities; others normal.\nPrehension: opposition lost against 4 finger(s); cylindrical grasp (small) lost; spherical grasp (small) lost; hook grasp lost.\nHand sensation: thumb: 50% loss; index: complete loss.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): pain (mild)."
+  },
+  {
+    "id": "C12",
+    "group": "upper-measured",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 80
+        },
+        "elbow": {
+          "lossPct": 90
+        },
+        "hand": {
+          "lossPct": 40
+        }
+      },
+      "strength": {
+        "shoulder": [
+          3,
+          3
+        ],
+        "elbow": [
+          3,
+          3
+        ],
+        "hand": [
+          1,
+          3
+        ]
+      },
+      "coordination": [
+        75,
+        50,
+        25,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 20,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "mild",
+        "deformity": "functional"
+      }
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nshoulder range of motion: 80% loss (measured)\nelbow range of motion: 90% loss (measured)\nhand range of motion: 40% loss (measured)\nMuscle power around shoulder (MRC): 3, 3\nMuscle power around elbow (MRC): 3, 3\nMuscle power around hand (MRC): 1, 3\nCoordinated activities (Form A): loss of 75%, 50%, 25%, 75% in 4 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 20%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): deformity (functional), pain (mild)."
+  },
+  {
+    "id": "C13",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "grade": "mild"
+        },
+        "wrist": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "elbow": [
+          3,
+          1
+        ],
+        "wrist": [
+          3,
+          1
+        ]
+      },
+      "coordination": [
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 50,
+      "dominantSide": true,
+      "onset": "congenital",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition congenital.\nelbow range of motion: mild involvement\nwrist range of motion: mild involvement\nMuscle power around elbow (MRC): 3, 1\nMuscle power around wrist (MRC): 3, 1\nCoordinated activities (Form A): loss of 100% in 1 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C14",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "grade": "mild"
+        },
+        "elbow": {
+          "grade": "moderate"
+        },
+        "wrist": {
+          "grade": "severe"
+        },
+        "hand": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "elbow": [
+          4,
+          3
+        ],
+        "hand": [
+          3,
+          4
+        ]
+      },
+      "coordination": [
+        50,
+        100,
+        75,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 50,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nshoulder range of motion: mild involvement\nelbow range of motion: moderate involvement\nwrist range of motion: severe involvement\nhand range of motion: mild involvement\nMuscle power around elbow (MRC): 4, 3\nMuscle power around hand (MRC): 3, 4\nCoordinated activities (Form A): loss of 50%, 100%, 75%, 75% in 4 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C15",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "hand": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "hand": [
+          3,
+          4
+        ]
+      },
+      "coordination": [
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": "partial",
+        "middle": "complete"
+      },
+      "gripLossPct": 60,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "severe"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nhand range of motion: mild involvement\nMuscle power around hand (MRC): 3, 4\nCoordinated activities (Form A): loss of 75% in 1 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: thumb: partial loss; middle: complete loss.\nGrip strength loss 60%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): pain (severe)."
+  },
+  {
+    "id": "C16",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "wrist": {
+          "grade": "moderate"
+        },
+        "hand": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "wrist": [
+          3,
+          3
+        ],
+        "hand": [
+          3,
+          4
+        ]
+      },
+      "coordination": [
+        50,
+        100,
+        50,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": true,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": true,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 60,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "deformity": "functional",
+        "sensationLoss": "partial"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nwrist range of motion: moderate involvement\nhand range of motion: mild involvement\nMuscle power around wrist (MRC): 3, 3\nMuscle power around hand (MRC): 3, 4\nCoordinated activities (Form A): loss of 50%, 100%, 50%, 75% in 4 of 10 activities; others normal.\nPrehension: cylindrical grasp (small) lost; spherical grasp (small) lost.\nHand sensation: normal.\nGrip strength loss 60%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): deformity (functional), loss of sensation (partial)."
+  },
+  {
+    "id": "C17",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "grade": "mild"
+        },
+        "elbow": {
+          "grade": "moderate"
+        },
+        "wrist": {
+          "grade": "moderate"
+        },
+        "hand": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "elbow": [
+          4,
+          1
+        ],
+        "wrist": [
+          3,
+          3
+        ],
+        "hand": [
+          1,
+          3
+        ]
+      },
+      "coordination": [
+        25
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": "partial",
+        "middle": "complete"
+      },
+      "gripLossPct": 20,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "sensationLoss": "partial"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: mild involvement\nelbow range of motion: moderate involvement\nwrist range of motion: moderate involvement\nhand range of motion: mild involvement\nMuscle power around elbow (MRC): 4, 1\nMuscle power around wrist (MRC): 3, 3\nMuscle power around hand (MRC): 1, 3\nCoordinated activities (Form A): loss of 25% in 1 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: thumb: partial loss; middle: complete loss.\nGrip strength loss 20%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): loss of sensation (partial)."
+  },
+  {
+    "id": "C18",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "wrist": {
+          "grade": "severe"
+        },
+        "hand": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "wrist": [
+          2,
+          4
+        ]
+      },
+      "coordination": [
+        25,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 2,
+        "lateralPinchLost": true,
+        "cylindricalLargeLost": true,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": true
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 50,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "moderate"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nwrist range of motion: severe involvement\nhand range of motion: mild involvement\nMuscle power around wrist (MRC): 2, 4\nCoordinated activities (Form A): loss of 25%, 100% in 2 of 10 activities; others normal.\nPrehension: opposition lost against 2 finger(s); lateral pinch lost; cylindrical grasp (large) lost; hook grasp lost.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): pain (moderate)."
+  },
+  {
+    "id": "C19",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "grade": "severe"
+        },
+        "elbow": {
+          "grade": "mild"
+        },
+        "wrist": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "elbow": [
+          2,
+          4
+        ],
+        "wrist": [
+          2,
+          2
+        ]
+      },
+      "coordination": [
+        100,
+        75,
+        75
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "thumb": "partial",
+        "middle": "complete"
+      },
+      "gripLossPct": 20,
+      "pinchLossPct": 50,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "sensationLoss": "partial"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: severe involvement\nelbow range of motion: mild involvement\nwrist range of motion: mild involvement\nMuscle power around elbow (MRC): 2, 4\nMuscle power around wrist (MRC): 2, 2\nCoordinated activities (Form A): loss of 100%, 75%, 75% in 3 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: thumb: partial loss; middle: complete loss.\nGrip strength loss 20%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): loss of sensation (partial)."
+  },
+  {
+    "id": "C20",
+    "group": "upper-graded",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "elbow": [
+          3,
+          3
+        ]
+      },
+      "coordination": [
+        50
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 40,
+      "pinchLossPct": 50,
+      "dominantSide": true,
+      "onset": "congenital",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "deformity": "functional"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition congenital.\nelbow range of motion: mild involvement\nMuscle power around elbow (MRC): 3, 3\nCoordinated activities (Form A): loss of 50% in 1 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 40%, pinch strength loss 50%.\nAccompanying factors (persistent despite treatment): deformity (functional)."
+  },
+  {
+    "id": "C21",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 60
+        }
+      },
+      "strength": {
+        "knee": [
+          3,
+          1
+        ]
+      },
+      "stability": [
+        25,
+        75,
+        75
+      ],
+      "shorteningInches": 1,
+      "extras": {
+        "pain": "severe"
+      }
+    },
+    "text": "Lower limb.\nknee range of motion: 60% loss (measured)\nMuscle power around knee (MRC): 3, 1\nStability activities (Form B): loss of 25%, 75%, 75% in 3 of 10 activities; others normal.\nTrue shortening: 1 inch.\nAccompanying factors (persistent despite treatment): pain (severe)."
+  },
+  {
+    "id": "C22",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 50
+        },
+        "ankle": {
+          "lossPct": 20
+        }
+      },
+      "strength": {
+        "hip": [
+          4,
+          2
+        ]
+      },
+      "stability": [
+        100,
+        75,
+        50,
+        50
+      ],
+      "shorteningInches": 0.5,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: 50% loss (measured)\nankle range of motion: 20% loss (measured)\nMuscle power around hip (MRC): 4, 2\nStability activities (Form B): loss of 100%, 75%, 50%, 50% in 4 of 10 activities; others normal.\nTrue shortening: 0.5 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C23",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 10
+        }
+      },
+      "strength": {
+        "knee": [
+          4,
+          4
+        ]
+      },
+      "stability": [
+        75
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nknee range of motion: 10% loss (measured)\nMuscle power around knee (MRC): 4, 4\nStability activities (Form B): loss of 75% in 1 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C24",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 80
+        },
+        "knee": {
+          "lossPct": 30
+        }
+      },
+      "strength": {
+        "hip": [
+          1,
+          1
+        ],
+        "knee": [
+          4,
+          2
+        ]
+      },
+      "stability": [
+        100
+      ],
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "severe"
+      }
+    },
+    "text": "Lower limb.\nhip range of motion: 80% loss (measured)\nknee range of motion: 30% loss (measured)\nMuscle power around hip (MRC): 1, 1\nMuscle power around knee (MRC): 4, 2\nStability activities (Form B): loss of 100% in 1 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): pain (severe)."
+  },
+  {
+    "id": "C25",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 50
+        },
+        "knee": {
+          "lossPct": 30
+        }
+      },
+      "strength": {
+        "hip": [
+          1,
+          3
+        ],
+        "knee": [
+          3,
+          4
+        ]
+      },
+      "stability": [],
+      "shorteningInches": 0,
+      "extras": {
+        "complications": "superficial"
+      }
+    },
+    "text": "Lower limb.\nhip range of motion: 50% loss (measured)\nknee range of motion: 30% loss (measured)\nMuscle power around hip (MRC): 1, 3\nMuscle power around knee (MRC): 3, 4\nStability activities (Form B): all normal.\nAccompanying factors (persistent despite treatment): complications (superficial)."
+  },
+  {
+    "id": "C26",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "ankle": {
+          "lossPct": 70
+        }
+      },
+      "strength": {},
+      "stability": [
+        75,
+        75,
+        100
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nankle range of motion: 70% loss (measured)\nStability activities (Form B): loss of 75%, 75%, 100% in 3 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C27",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 70
+        }
+      },
+      "strength": {
+        "knee": [
+          4,
+          4
+        ]
+      },
+      "stability": [
+        25,
+        100,
+        75,
+        25
+      ],
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "moderate"
+      }
+    },
+    "text": "Lower limb.\nknee range of motion: 70% loss (measured)\nMuscle power around knee (MRC): 4, 4\nStability activities (Form B): loss of 25%, 100%, 75%, 25% in 4 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): pain (moderate)."
+  },
+  {
+    "id": "C28",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 60
+        },
+        "ankle": {
+          "lossPct": 50
+        }
+      },
+      "strength": {
+        "ankle": [
+          3,
+          3
+        ]
+      },
+      "stability": [
+        50,
+        100,
+        75,
+        100
+      ],
+      "shorteningInches": 0.5,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: 60% loss (measured)\nankle range of motion: 50% loss (measured)\nMuscle power around ankle (MRC): 3, 3\nStability activities (Form B): loss of 50%, 100%, 75%, 100% in 4 of 10 activities; others normal.\nTrue shortening: 0.5 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C29",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 50
+        },
+        "ankle": {
+          "lossPct": 90
+        }
+      },
+      "strength": {
+        "knee": [
+          1,
+          2
+        ],
+        "ankle": [
+          3,
+          2
+        ]
+      },
+      "stability": [
+        75,
+        100,
+        100,
+        50
+      ],
+      "shorteningInches": 2,
+      "extras": {
+        "complications": "deep"
+      }
+    },
+    "text": "Lower limb.\nknee range of motion: 50% loss (measured)\nankle range of motion: 90% loss (measured)\nMuscle power around knee (MRC): 1, 2\nMuscle power around ankle (MRC): 3, 2\nStability activities (Form B): loss of 75%, 100%, 100%, 50% in 4 of 10 activities; others normal.\nTrue shortening: 2 inch.\nAccompanying factors (persistent despite treatment): complications (deep)."
+  },
+  {
+    "id": "C30",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 50
+        },
+        "knee": {
+          "lossPct": 20
+        },
+        "ankle": {
+          "lossPct": 60
+        }
+      },
+      "strength": {
+        "hip": [
+          3,
+          4
+        ],
+        "knee": [
+          4,
+          4
+        ],
+        "ankle": [
+          2,
+          3
+        ]
+      },
+      "stability": [
+        75,
+        100
+      ],
+      "shorteningInches": 1,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: 50% loss (measured)\nknee range of motion: 20% loss (measured)\nankle range of motion: 60% loss (measured)\nMuscle power around hip (MRC): 3, 4\nMuscle power around knee (MRC): 4, 4\nMuscle power around ankle (MRC): 2, 3\nStability activities (Form B): loss of 75%, 100% in 2 of 10 activities; others normal.\nTrue shortening: 1 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C31",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 90
+        }
+      },
+      "strength": {
+        "knee": [
+          2,
+          4
+        ]
+      },
+      "stability": [
+        50
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nknee range of motion: 90% loss (measured)\nMuscle power around knee (MRC): 2, 4\nStability activities (Form B): loss of 50% in 1 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C32",
+    "group": "lower-measured",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "lossPct": 60
+        },
+        "ankle": {
+          "lossPct": 90
+        }
+      },
+      "strength": {
+        "knee": [
+          4,
+          1
+        ],
+        "ankle": [
+          3,
+          3
+        ]
+      },
+      "stability": [
+        100,
+        25
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nknee range of motion: 60% loss (measured)\nankle range of motion: 90% loss (measured)\nMuscle power around knee (MRC): 4, 1\nMuscle power around ankle (MRC): 3, 3\nStability activities (Form B): loss of 100%, 25% in 2 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C33",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "grade": "moderate"
+        },
+        "ankle": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "ankle": [
+          2,
+          4
+        ]
+      },
+      "stability": [
+        50,
+        25,
+        75
+      ],
+      "shorteningInches": 1.5,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: moderate involvement\nankle range of motion: mild involvement\nMuscle power around ankle (MRC): 2, 4\nStability activities (Form B): loss of 50%, 25%, 75% in 3 of 10 activities; others normal.\nTrue shortening: 1.5 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C34",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "grade": "severe"
+        }
+      },
+      "strength": {
+        "knee": [
+          4,
+          4
+        ]
+      },
+      "stability": [
+        75
+      ],
+      "shorteningInches": 1,
+      "extras": {
+        "pain": "moderate",
+        "complications": "superficial"
+      }
+    },
+    "text": "Lower limb.\nknee range of motion: severe involvement\nMuscle power around knee (MRC): 4, 4\nStability activities (Form B): loss of 75% in 1 of 10 activities; others normal.\nTrue shortening: 1 inch.\nAccompanying factors (persistent despite treatment): pain (moderate), complications (superficial)."
+  },
+  {
+    "id": "C35",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "grade": "severe"
+        },
+        "ankle": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "ankle": [
+          1,
+          3
+        ]
+      },
+      "stability": [
+        75,
+        25,
+        50,
+        25
+      ],
+      "shorteningInches": 1,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: severe involvement\nankle range of motion: mild involvement\nMuscle power around ankle (MRC): 1, 3\nStability activities (Form B): loss of 75%, 25%, 50%, 25% in 4 of 10 activities; others normal.\nTrue shortening: 1 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C36",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "grade": "moderate"
+        }
+      },
+      "strength": {
+        "knee": [
+          3,
+          2
+        ]
+      },
+      "stability": [
+        50,
+        75
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nknee range of motion: moderate involvement\nMuscle power around knee (MRC): 3, 2\nStability activities (Form B): loss of 50%, 75% in 2 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C37",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "grade": "moderate"
+        },
+        "knee": {
+          "grade": "mild"
+        },
+        "ankle": {
+          "grade": "severe"
+        }
+      },
+      "strength": {
+        "hip": [
+          2,
+          3
+        ],
+        "knee": [
+          2,
+          4
+        ],
+        "ankle": [
+          1,
+          3
+        ]
+      },
+      "stability": [
+        50,
+        100
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: moderate involvement\nknee range of motion: mild involvement\nankle range of motion: severe involvement\nMuscle power around hip (MRC): 2, 3\nMuscle power around knee (MRC): 2, 4\nMuscle power around ankle (MRC): 1, 3\nStability activities (Form B): loss of 50%, 100% in 2 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C38",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "grade": "moderate"
+        },
+        "ankle": {
+          "grade": "severe"
+        }
+      },
+      "strength": {
+        "ankle": [
+          1,
+          2
+        ]
+      },
+      "stability": [
+        25,
+        50,
+        100,
+        50
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nknee range of motion: moderate involvement\nankle range of motion: severe involvement\nMuscle power around ankle (MRC): 1, 2\nStability activities (Form B): loss of 25%, 50%, 100%, 50% in 4 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C39",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "knee": {
+          "grade": "severe"
+        }
+      },
+      "strength": {
+        "knee": [
+          1,
+          4
+        ]
+      },
+      "stability": [],
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "mild"
+      }
+    },
+    "text": "Lower limb.\nknee range of motion: severe involvement\nMuscle power around knee (MRC): 1, 4\nStability activities (Form B): all normal.\nAccompanying factors (persistent despite treatment): pain (mild)."
+  },
+  {
+    "id": "C40",
+    "group": "lower-graded",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "grade": "moderate"
+        },
+        "knee": {
+          "grade": "mild"
+        }
+      },
+      "strength": {
+        "hip": [
+          3,
+          4
+        ],
+        "knee": [
+          1,
+          4
+        ]
+      },
+      "stability": [
+        25,
+        50,
+        100,
+        100,
+        25
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: moderate involvement\nknee range of motion: mild involvement\nMuscle power around hip (MRC): 3, 4\nMuscle power around knee (MRC): 1, 4\nStability activities (Form B): loss of 25%, 50%, 100%, 100%, 25% in 5 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C41",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "lossPct": 80
+        }
+      },
+      "strength": {
+        "elbow": [
+          2,
+          2
+        ]
+      },
+      "coordination": [
+        100,
+        100,
+        50
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "congenital",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition congenital.\nelbow range of motion: 80% loss (measured)\nMuscle power around elbow (MRC): 2, 2\nCoordinated activities (Form A): loss of 100%, 100%, 50% in 3 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C42",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "elbow": {
+          "lossPct": 80
+        }
+      },
+      "strength": {
+        "elbow": [
+          2,
+          2
+        ]
+      },
+      "coordination": [
+        100,
+        100,
+        50
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nelbow range of motion: 80% loss (measured)\nMuscle power around elbow (MRC): 2, 2\nCoordinated activities (Form A): loss of 100%, 100%, 50% in 3 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C43",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "hand": {
+          "lossPct": 30
+        }
+      },
+      "strength": {},
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 2,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {
+        "ring": "complete",
+        "little": "complete"
+      },
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": true,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nhand range of motion: 30% loss (measured)\nPrehension: opposition lost against 2 finger(s).\nHand sensation: ring: complete loss; little: complete loss.\nGrip strength loss 0%, pinch strength loss 0%.\nCondition involves only middle/ring/little finger.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C44",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 60
+        }
+      },
+      "strength": {},
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "severe",
+        "deformity": "nonFunctional",
+        "complications": "deep"
+      }
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nshoulder range of motion: 60% loss (measured)\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): deformity (nonFunctional), pain (severe), complications (deep)."
+  },
+  {
+    "id": "C45",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "wrist": {
+          "lossPct": 70
+        }
+      },
+      "strength": {},
+      "coordination": [],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 2.5,
+      "extras": {}
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nwrist range of motion: 70% loss (measured)\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nTrue shortening: 2.5 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C46",
+    "group": "edge",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "hip": {
+          "lossPct": 50
+        }
+      },
+      "strength": {},
+      "stability": [],
+      "shorteningInches": 1.5,
+      "extras": {}
+    },
+    "text": "Lower limb.\nhip range of motion: 50% loss (measured)\nStability activities (Form B): all normal.\nTrue shortening: 1.5 inch.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C47",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 100
+        },
+        "elbow": {
+          "lossPct": 100
+        },
+        "wrist": {
+          "lossPct": 100
+        },
+        "hand": {
+          "lossPct": 100
+        }
+      },
+      "strength": {
+        "shoulder": [
+          0,
+          0
+        ],
+        "elbow": [
+          0,
+          0
+        ]
+      },
+      "coordination": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 100,
+      "pinchLossPct": 100,
+      "dominantSide": true,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {
+        "pain": "severe"
+      }
+    },
+    "text": "Upper limb, dominant (right) side, condition acquired.\nshoulder range of motion: 100% loss (measured)\nelbow range of motion: 100% loss (measured)\nwrist range of motion: 100% loss (measured)\nhand range of motion: 100% loss (measured)\nMuscle power around shoulder (MRC): 0, 0\nMuscle power around elbow (MRC): 0, 0\nCoordinated activities (Form A): loss of 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100%, 100% in 10 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 100%, pinch strength loss 100%.\nAccompanying factors (persistent despite treatment): pain (severe)."
+  },
+  {
+    "id": "C48",
+    "group": "edge",
+    "input": {
+      "limb": "lower",
+      "rom": {},
+      "strength": {
+        "knee": [
+          1,
+          5
+        ],
+        "hip": [
+          3,
+          4,
+          5
+        ]
+      },
+      "stability": [
+        50
+      ],
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Lower limb.\nMuscle power around knee (MRC): 1, 5\nMuscle power around hip (MRC): 3, 4, 5\nStability activities (Form B): loss of 50% in 1 of 10 activities; others normal.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C49",
+    "group": "edge",
+    "input": {
+      "limb": "lower",
+      "rom": {
+        "ankle": {
+          "lossPct": 50
+        }
+      },
+      "strength": {},
+      "stability": [],
+      "shorteningInches": 0,
+      "extras": {
+        "sensationLoss": "partial"
+      }
+    },
+    "text": "Lower limb.\nankle range of motion: 50% loss (measured)\nStability activities (Form B): all normal.\nAccompanying factors (persistent despite treatment): loss of sensation (partial)."
+  },
+  {
+    "id": "C50",
+    "group": "edge",
+    "input": {
+      "limb": "upper",
+      "rom": {
+        "shoulder": {
+          "lossPct": 90
+        }
+      },
+      "strength": {
+        "shoulder": [
+          2
+        ]
+      },
+      "coordination": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "prehension": {
+        "oppositionFingersLost": 0,
+        "lateralPinchLost": false,
+        "cylindricalLargeLost": false,
+        "cylindricalSmallLost": false,
+        "sphericalLargeLost": false,
+        "sphericalSmallLost": false,
+        "hookLost": false
+      },
+      "handSensation": {},
+      "gripLossPct": 0,
+      "pinchLossPct": 0,
+      "dominantSide": false,
+      "onset": "acquired",
+      "onlyLesserFingers": false,
+      "shorteningInches": 0,
+      "extras": {}
+    },
+    "text": "Upper limb, non-dominant side, condition acquired.\nshoulder range of motion: 90% loss (measured)\nMuscle power around shoulder (MRC): 2\nCoordinated activities (Form A): loss of 100%, 100%, 100%, 100% in 4 of 10 activities; others normal.\nPrehension: normal.\nHand sensation: normal.\nGrip strength loss 0%, pinch strength loss 0%.\nAccompanying factors (persistent despite treatment): none."
+  },
+  {
+    "id": "C51",
+    "group": "multiple",
+    "multiple": [
+      40,
+      30
+    ],
+    "text": "Multiple disabilities. Individually assessed: 40%, 30%."
+  },
+  {
+    "id": "C52",
+    "group": "multiple",
+    "multiple": [
+      60,
+      25
+    ],
+    "text": "Multiple disabilities. Individually assessed: 60%, 25%."
+  },
+  {
+    "id": "C53",
+    "group": "multiple",
+    "multiple": [
+      50,
+      20
+    ],
+    "text": "Multiple disabilities. Individually assessed: 50%, 20%."
+  },
+  {
+    "id": "C54",
+    "group": "multiple",
+    "multiple": [
+      45,
+      35,
+      30
+    ],
+    "text": "Multiple disabilities. Individually assessed: 45%, 35%, 30%."
+  },
+  {
+    "id": "C55",
+    "group": "multiple",
+    "multiple": [
+      70,
+      40
+    ],
+    "text": "Multiple disabilities. Individually assessed: 70%, 40%."
+  },
+  {
+    "id": "C56",
+    "group": "multiple",
+    "multiple": [
+      25,
+      25
+    ],
+    "text": "Multiple disabilities. Individually assessed: 25%, 25%."
+  },
+  {
+    "id": "C57",
+    "group": "multiple",
+    "multiple": [
+      90,
+      50
+    ],
+    "text": "Multiple disabilities. Individually assessed: 90%, 50%."
+  },
+  {
+    "id": "C58",
+    "group": "multiple",
+    "multiple": [
+      40,
+      24
+    ],
+    "text": "Multiple disabilities. Individually assessed: 40%, 24%."
+  },
+  {
+    "id": "C59",
+    "group": "multiple",
+    "multiple": [
+      55,
+      45
+    ],
+    "text": "Multiple disabilities. Individually assessed: 55%, 45%."
+  },
+  {
+    "id": "C60",
+    "group": "multiple",
+    "multiple": [
+      30,
+      30,
+      30
+    ],
+    "text": "Multiple disabilities. Individually assessed: 30%, 30%, 30%."
+  }
+]

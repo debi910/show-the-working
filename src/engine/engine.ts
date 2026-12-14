@@ -66,7 +66,7 @@ export type LimbInput = UpperInput | LowerInput;
 // ---------- evaluation machinery ----------
 
 export type Pick = "lo" | "hi" | "mid";
-export const LOWER_MERGE_OPTIONS = ["combine", "higher", "sum"] as const;
+export const LOWER_MERGE_OPTIONS = ["combine", "sum"] as const;
 export type LowerMerge = (typeof LOWER_MERGE_OPTIONS)[number];
 
 export interface Mode {
@@ -124,7 +124,7 @@ function romValue(ctx: Ctx, joint: string, weight: number, f: RomFinding | undef
 
 function strengthValue(grades: Mrc[] | undefined): number {
   if (!grades || grades.length === 0) return 0;
-  const mean = grades.reduce((s, g) => s + MRC_LOSS[g]!, 0) / grades.length;
+  const mean = grades.reduce<number>((s, g) => s + MRC_LOSS[g]!, 0) / grades.length;
   return mean * 0.3;
 }
 
@@ -148,8 +148,9 @@ function shorteningValue(ctx: Ctx, inches: number, upper: boolean, cite: Cite): 
   const unit = upper ? 1 : 0.5;
   const per = upper ? 2 : 4;
   const beyond = Math.max(0, inches - unit) / unit;
+  // Whole units only (low) vs pro rata for a part unit (high): the Gazette does not say.
   const lo = Math.floor(beyond + 1e-9) * per;
-  const hi = Math.ceil(beyond - 1e-9) * per;
+  const hi = beyond * per;
   return ctx.choose("shortening", `Shortening of ${inches}" (part-units not defined)`, lo, hi, cite);
 }
 
@@ -223,13 +224,13 @@ function evalLower(ctx: Ctx, x: LowerInput): number {
   const mob = ctx.step("mobility", "Mobility component", combine([rom, str], 90), "a + b(90-a)/90", C.mobilityCombine);
   const stab = ctx.step("stability", "Stability component (Form B)", activitiesValue(x.stability), "9% x loss in each of 10 activities", C.stability);
   const merge = ctx.mode.lowerMerge ?? "combine";
-  const merged =
-    merge === "combine" ? combine([mob, stab], 90) : merge === "higher" ? Math.max(mob, stab) : Math.min(90, mob + stab);
+  // Reading A follows the combining formula used for every other merge in Section A; reading B adds them.
+  const merged = merge === "combine" ? combine([mob, stab], 90) : Math.min(90, mob + stab);
   ctx.step(
     "leg",
     "Lower extremity (mobility merged with stability)",
     merged,
-    merge === "combine" ? "reading A: a + b(90-a)/90" : merge === "higher" ? "reading B: higher of the two" : "reading C: added, cap 90",
+    merge === "combine" ? "reading A: a + b(90-a)/90" : "reading B: added, cap 90",
     C.lowerMergeGap,
   );
   const sh = ctx.step("shortening", "Shortening", shorteningValue(ctx, x.shorteningInches, false, C.lowerExtras), "first 1/2\" nil, every 1/2\" beyond: 4%", C.lowerExtras);

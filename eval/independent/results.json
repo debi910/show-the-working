@@ -1,0 +1,302 @@
+{
+ "C01": {
+  "lo": 44,
+  "hi": 45,
+  "notes": "unrounded 44.5..44.5; arm 25..25, hand 9..9, dom +10, short 0..0, extras 3..3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C02": {
+  "lo": 54,
+  "hi": 57,
+  "notes": "unrounded 55.15..55.15; arm 43.66..43.66, hand 16.5..16.5, dom +0, short 0..0, extras 3..3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C03": {
+  "lo": 31,
+  "hi": 34,
+  "notes": "unrounded 32.35..32.35; arm 25.94..25.94, hand 9..9, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C04": {
+  "lo": 66,
+  "hi": 68,
+  "notes": "unrounded 66.65..66.65; arm 45.53..45.53, hand 22.5..22.5, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C05": {
+  "lo": 38,
+  "hi": 41,
+  "notes": "unrounded 39.33..39.33; arm 21.75..21.75, hand 10..10, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C06": {
+  "lo": 55,
+  "hi": 57,
+  "notes": "unrounded 55.88..55.88; arm 37.75..37.75, hand 14..14, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C07": {
+  "lo": 45,
+  "hi": 47,
+  "notes": "unrounded 46.25..46.25; arm 25.5..25.5, hand 15..15, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C08": {
+  "lo": 83,
+  "hi": 84,
+  "notes": "unrounded 83.57..83.57; arm 72.6..72.6, hand 5..5, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C09": {
+  "lo": 44,
+  "hi": 46,
+  "notes": "unrounded 45.15..45.15; arm 38.9..38.9, hand 11..11, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C10": {
+  "lo": 62,
+  "hi": 65,
+  "notes": "unrounded 63.35..63.35; arm 55.98..55.98, hand 19.5..19.5, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C11": {
+  "lo": 63,
+  "hi": 65,
+  "notes": "unrounded 63.78..63.78; arm 46.52..46.52, hand 29.5..29.5, dom +0, short 0..0, extras 3..3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C12": {
+  "lo": 79,
+  "hi": 81,
+  "notes": "unrounded 80.2..80.2; arm 73.47..73.47, hand 4..4, dom +0, short 0..0, extras 6..6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C13": {
+  "lo": 43,
+  "hi": 50,
+  "notes": "unrounded 44.1..49.2; arm 41.4..46.8, hand 5..5, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C14": {
+  "lo": 48,
+  "hi": 67,
+  "notes": "unrounded 49.45..65.32; arm 47.07..63.87, hand 5..5, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C15": {
+  "lo": 47,
+  "hi": 65,
+  "notes": "unrounded 48.23..63.61; arm 15.07..26.18, hand 17..26, dom +10, short 0..0, extras 9..9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C16": {
+  "lo": 63,
+  "hi": 79,
+  "notes": "unrounded 64.46..77.87; arm 41.83..51.09, hand 18..18, dom +10, short 0..0, extras 3..9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C17": {
+  "lo": 64,
+  "hi": 87,
+  "notes": "unrounded 64.9..86.5; arm 51..65.62, hand 9..18, dom +10, short 0..0, extras 0..6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C18": {
+  "lo": 57,
+  "hi": 69,
+  "notes": "unrounded 58.25..67.8; arm 26.81..39.44, hand 22..22, dom +10, short 0..0, extras 6..6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C19": {
+  "lo": 67,
+  "hi": 85,
+  "notes": "unrounded 67.63..83.67; arm 51.67..60, hand 14..23, dom +10, short 0..0, extras 0..6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C20": {
+  "lo": 28,
+  "hi": 36,
+  "notes": "unrounded 29.6..34.3; arm 15.9..21.39, hand 13..13, dom +0, short 0..0, extras 3..3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C21": {
+  "lo": 56,
+  "hi": 64,
+  "notes": "unrounded combine-formula 57.46..57.46, plain-sum 63.55..63.55; mobility 34.8..34.8, stability 15.75, short 4..4, extras 9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C22": {
+  "lo": 46,
+  "hi": 57,
+  "notes": "unrounded combine-formula 46.96..46.96, plain-sum 55.38..55.38; mobility 30.63..30.63, stability 24.75, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C23": {
+  "lo": 13,
+  "hi": 17,
+  "notes": "unrounded combine-formula 15.32..15.32, plain-sum 16.02..16.02; mobility 9.27..9.27, stability 6.75, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C24": {
+  "lo": 70,
+  "hi": 78,
+  "notes": "unrounded combine-formula 71.19..71.19, plain-sum 77.1..77.1; mobility 59.1..59.1, stability 9, short 0..0, extras 9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C25": {
+  "lo": 49,
+  "hi": 50,
+  "notes": "unrounded combine-formula 49.6..49.6, plain-sum 49.6..49.6; mobility 46.6..46.6, stability 0, short 0..0, extras 3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C26": {
+  "lo": 32,
+  "hi": 37,
+  "notes": "unrounded combine-formula 33..33, plain-sum 36.5..36.5; mobility 14..14, stability 22.5, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C27": {
+  "lo": 47,
+  "hi": 57,
+  "notes": "unrounded combine-formula 48.62..48.62, plain-sum 55.12..55.12; mobility 28.87..28.87, stability 20.25, short 0..0, extras 6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C28": {
+  "lo": 54,
+  "hi": 69,
+  "notes": "unrounded combine-formula 55.48..55.48, plain-sum 68.12..68.12; mobility 38.87..38.87, stability 29.25, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C29": {
+  "lo": 85,
+  "hi": 100,
+  "notes": "unrounded combine-formula 85.93..85.93, plain-sum 100..100; mobility 57.3..57.3, stability 29.25, short 12..12, extras 6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C30": {
+  "lo": 64,
+  "hi": 75,
+  "notes": "unrounded combine-formula 64.57..64.57, plain-sum 74.08..74.08; mobility 54.33..54.33, stability 15.75, short 4..4, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C31": {
+  "lo": 40,
+  "hi": 45,
+  "notes": "unrounded combine-formula 41.83..41.83, plain-sum 43.8..43.8; mobility 39.3..39.3, stability 4.5, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C32": {
+  "lo": 58,
+  "hi": 67,
+  "notes": "unrounded combine-formula 58.76..58.76, plain-sum 65.55..65.55; mobility 54.3..54.3, stability 11.25, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C33": {
+  "lo": 38,
+  "hi": 60,
+  "notes": "unrounded combine-formula 40.29..53.8, plain-sum 43.61..59.5; mobility 22.11..38, stability 13.5, short 8..8, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C34": {
+  "lo": 44,
+  "hi": 59,
+  "notes": "unrounded combine-formula 45.44..55.52, plain-sum 47.53..58.42; mobility 27.78..38.67, stability 6.75, short 4..4, extras 9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C35": {
+  "lo": 49,
+  "hi": 72,
+  "notes": "unrounded combine-formula 50..62.1, plain-sum 56.42..71.08; mobility 36.67..51.33, stability 15.75, short 4..4, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C36": {
+  "lo": 32,
+  "hi": 47,
+  "notes": "unrounded combine-formula 32.88..41.39, plain-sum 35.97..45.69; mobility 24.72..34.44, stability 11.25, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C37": {
+  "lo": 61,
+  "hi": 87,
+  "notes": "unrounded combine-formula 62.38..75.12, plain-sum 71..86; mobility 57.5..72.5, stability 13.5, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C38": {
+  "lo": 51,
+  "hi": 76,
+  "notes": "unrounded combine-formula 51.38..62.27, plain-sum 60.42..74.47; mobility 40.17..54.22, stability 20.25, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C39": {
+  "lo": 37,
+  "hi": 48,
+  "notes": "unrounded combine-formula 37.44..47.17, plain-sum 37.44..47.17; mobility 34.44..44.17, stability 0, short 0..0, extras 3; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C40": {
+  "lo": 49,
+  "hi": 77,
+  "notes": "unrounded combine-formula 49.79..61.77, plain-sum 59.56..76.67; mobility 32.56..49.67, stability 27, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C41": {
+  "lo": 45,
+  "hi": 46,
+  "notes": "unrounded 45.6..45.6; arm 45.6..45.6, hand 0..0, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C42": {
+  "lo": 55,
+  "hi": 56,
+  "notes": "unrounded 55.6..55.6; arm 45.6..45.6, hand 0..0, dom +10, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C43": {
+  "lo": 29,
+  "hi": 30,
+  "notes": "unrounded 29.13..29.13; arm 12..12, hand 14..14, dom +5, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C44": {
+  "lo": 22,
+  "hi": 22,
+  "notes": "unrounded 22..22; arm 12..12, hand 0..0, dom +0, short 0..0, extras 10..10; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C45": {
+  "lo": 9,
+  "hi": 10,
+  "notes": "unrounded 9..10; arm 7..7, hand 0..0, dom +0, short 2..3, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C46": {
+  "lo": 25,
+  "hi": 26,
+  "notes": "unrounded combine-formula 25.5..25.5, plain-sum 25.5..25.5; mobility 17.5..17.5, stability 0, short 8..8, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C47": {
+  "lo": 100,
+  "hi": 100,
+  "notes": "unrounded 100..100; arm 90..90, hand 30..30, dom +10, short 0..0, extras 9..9; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C48": {
+  "lo": 21,
+  "hi": 23,
+  "notes": "unrounded combine-formula 21.6..21.6, plain-sum 22.5..22.5; mobility 18..18, stability 4.5, short 0..0, extras 0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C49": {
+  "lo": 16,
+  "hi": 16,
+  "notes": "unrounded combine-formula 16..16, plain-sum 16..16; mobility 10..10, stability 0, short 0..0, extras 6; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C50": {
+  "lo": 55,
+  "hi": 56,
+  "notes": "unrounded 55.44..55.44; arm 55.44..55.44, hand 0..0, dom +0, short 0..0, extras 0..0; range spans rounding floor/half-up/ceil, final-only or per-step"
+ },
+ "C51": {
+  "lo": 58,
+  "hi": 58,
+  "notes": "from news report; counted (>=25%): [40, 30]; unrounded 58"
+ },
+ "C52": {
+  "lo": 70,
+  "hi": 70,
+  "notes": "from news report; counted (>=25%): [60, 25]; unrounded 70"
+ },
+ "C53": {
+  "lo": 50,
+  "hi": 50,
+  "notes": "from news report; counted (>=25%): [50]; unrounded 50"
+ },
+ "C54": {
+  "lo": 74,
+  "hi": 76,
+  "notes": "from news report; counted (>=25%): [45, 35, 30]; unrounded 74.97"
+ },
+ "C55": {
+  "lo": 82,
+  "hi": 82,
+  "notes": "from news report; counted (>=25%): [70, 40]; unrounded 82"
+ },
+ "C56": {
+  "lo": 43,
+  "hi": 44,
+  "notes": "from news report; counted (>=25%): [25, 25]; unrounded 43.75"
+ },
+ "C57": {
+  "lo": 95,
+  "hi": 95,
+  "notes": "from news report; counted (>=25%): [90, 50]; unrounded 95"
+ },
+ "C58": {
+  "lo": 40,
+  "hi": 40,
+  "notes": "from news report; counted (>=25%): [40]; unrounded 40"
+ },
+ "C59": {
+  "lo": 75,
+  "hi": 76,
+  "notes": "from news report; counted (>=25%): [55, 45]; unrounded 75.25"
+ },
+ "C60": {
+  "lo": 65,
+  "hi": 66,
+  "notes": "from news report; counted (>=25%): [30, 30, 30]; unrounded 65.7"
+ }
+}

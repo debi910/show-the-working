@@ -103,14 +103,14 @@ describe("lower extremity", () => {
     x.rom.knee = { lossPct: 60 };
     x.stability = [100, 100, 50]; // 22.5
     const a = audit(x);
-    expect(a.lowerMergeReadings?.higher.hi).toBeLessThanOrEqual(a.lowerMergeReadings!.sum.hi);
+    expect(a.lowerMergeReadings?.combine.hi).toBeLessThanOrEqual(a.lowerMergeReadings!.sum.hi);
     expect(a.deciding.some((d) => d.id === "lowerMerge")).toBe(true);
   });
   it("shortening: first half inch nil, then 4% per half inch; part units give a range", () => {
     const x = emptyLower();
-    x.shorteningInches = 1.25; // 1.5 half-units beyond -> 4..8
+    x.shorteningInches = 1.25; // 1.5 half-units beyond -> whole units 4, pro rata 6
     const a = audit(x);
-    expect(a.range).toEqual({ lo: 4, hi: 8 });
+    expect(a.range).toEqual({ lo: 4, hi: 6 });
   });
 });
 

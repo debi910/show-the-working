@@ -3,7 +3,8 @@
 // No dependencies; Node 18+.
 //
 // Usage (your key stays in your shell, never in the repo):
-//   GROQ_API_KEY=... node eval/baseline.mjs                       # both baselines, default model
+//   GROQ_API_KEY=... node eval/baseline.mjs                       # both baselines, model picked from your account
+//   GROQ_API_KEY=... node eval/baseline.mjs --list                # just print the models your key can use
 //   GROQ_API_KEY=... node eval/baseline.mjs --model openai/gpt-oss-120b --baselines B1 --runs 1
 //
 // Results are appended to eval/results/baseline_raw.jsonl after every call, so if the free
@@ -15,7 +16,7 @@ const arg = (name, dflt) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : dflt;
 };
-const MODEL = arg("model", "llama-3.3-70b-versatile");
+let MODEL = arg("model", "auto");
 const BASELINES = arg("baselines", "B1,B2").split(",");
 const RUNS = Number(arg("runs", "1"));
 const ONLY = arg("cases", ""); // e.g. C01,C02
@@ -23,6 +24,29 @@ const KEY = process.env.GROQ_API_KEY;
 if (!KEY) {
   console.error("Set GROQ_API_KEY in your shell first.");
   process.exit(1);
+}
+
+// Groq retires models often, so ask the API which ones this key can use instead of hard-coding one.
+const PREFERRED = [/gpt-oss-120b/, /llama.*70b/i, /qwen.*32b/i, /llama-4/i, /gpt-oss-20b/];
+const SKIP = /whisper|tts|guard|playai|orpheus|distil|compound|prompt-guard/i;
+{
+  const res = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${KEY}` } });
+  const body = await res.json();
+  if (!res.ok) {
+    console.error(`Could not list models (${res.status}): ${JSON.stringify(body).slice(0, 300)}`);
+    process.exit(1);
+  }
+  const ids = body.data.filter((m) => m.active !== false).map((m) => m.id).filter((id) => !SKIP.test(id)).sort();
+  if (process.argv.includes("--list")) {
+    console.log(ids.join("\n"));
+    process.exit(0);
+  }
+  if (MODEL === "auto") MODEL = PREFERRED.map((re) => ids.find((id) => re.test(id))).find(Boolean) ?? ids[0];
+  if (!ids.includes(MODEL)) {
+    console.error(`Model "${MODEL}" is not available to this key. Available:\n${ids.join("\n")}\nRun again with --model <one of these>.`);
+    process.exit(1);
+  }
+  console.log(`Using model: ${MODEL}`);
 }
 
 const root = new URL("../", import.meta.url);

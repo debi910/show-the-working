@@ -48,7 +48,7 @@ Run the baseline yourself (free Groq key; keep it in your shell, never in the re
 
 ```bash
 export GROQ_API_KEY=...            # your own key
-npm run eval:baseline -- --baselines B1,B2
+npm run eval:baseline -- --baselines B1,B2   # picks a current Groq model; --list shows them
 npm run eval:score                 # writes eval/results/summary.json, shown on the page
 ```
 

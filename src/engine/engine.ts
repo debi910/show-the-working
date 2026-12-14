@@ -282,6 +282,18 @@ export interface Audit {
 
 const roundHalfUp = (x: number) => Math.floor(x + 0.5 + 1e-9);
 
+/** Just the legal range (cheap: 2 or 4 runs). Used by the figure explainer's search. */
+export function legalRange(x: LimbInput): { lo: number; hi: number } {
+  const merges: LowerMerge[] = x.limb === "lower" ? [...LOWER_MERGE_OPTIONS] : ["combine"];
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const m of merges) {
+    lo = Math.min(lo, run(x, { pick: "lo", lowerMerge: m }).exact);
+    hi = Math.max(hi, run(x, { pick: "hi", lowerMerge: m }).exact);
+  }
+  return { lo: Math.floor(lo + 1e-9), hi: Math.ceil(hi - 1e-9) };
+}
+
 export function audit(x: LimbInput, boardFigures: number[] = []): Audit {
   const merges: LowerMerge[] = x.limb === "lower" ? [...LOWER_MERGE_OPTIONS] : ["combine"];
   let loRun: Run | undefined;

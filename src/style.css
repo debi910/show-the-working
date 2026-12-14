@@ -107,6 +107,8 @@ table.sheet .f { font: 12px var(--mono); color: var(--ink-soft); }
 .ai th, .ai td { padding: 6px; border-bottom: 1px solid var(--rule); text-align: left; }
 .ai td.n { font-family: var(--mono); text-align: right; }
 .ai .pending { font-style: italic; color: var(--ink-soft); }
+.tested { margin-top: 24px; }
+.tested td.n { white-space: normal; }
 
 footer { margin-top: 32px; font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 12px; }
 footer table { border-collapse: collapse; margin: 8px 0; }
@@ -120,3 +122,21 @@ footer td, footer th { border: 1px solid var(--rule); padding: 4px 8px; text-ali
   .printhead { display: block !important; }
 }
 .printhead { display: none; font: 12px var(--mono); margin-bottom: 8px; }
+.explain { border-left: 4px solid var(--red); background: #fff2ee; padding: 8px 12px; margin: 8px 0; }
+.explain-head { margin: 0 0 4px; font-size: 15px; }
+.explain h3 { margin-top: 8px; }
+.explain .deciding li { background: #fffdf6; }
+.questions ol { padding-left: 22px; font-size: 14px; }
+.questions li { margin: 6px 0; }
+#mobilebar { display: none; }
+@media (max-width: 900px) {
+  #mobilebar:not(.hidden):not(:empty) {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--ink); color: var(--paper); padding: 10px 16px; font: 700 16px var(--serif);
+    box-shadow: 0 -2px 8px rgba(0,0,0,.2);
+  }
+  #mobilebar a { color: var(--paper); text-decoration: none; display: flex; justify-content: space-between; gap: 8px; }
+  #mobilebar .num { font-family: var(--mono); }
+  #mobilebar span:last-child { font: 13px var(--sans); opacity: .8; align-self: center; }
+  .wrap { padding-bottom: 70px; }
+}

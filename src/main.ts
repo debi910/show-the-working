@@ -1,6 +1,7 @@
 import "./style.css";
 import { audit, combineMultiple, emptyLower, emptyUpper, type Audit, type LimbInput, type LowerInput, type Mrc, type RomFinding, type SensationFinding, type Step, type UpperInput } from "./engine/engine";
 import { C, EXTRAS, LOWER_ROM_WEIGHT, SENSATION_DIGIT, SOURCE, UPPER_ROM_WEIGHT, type Cite } from "./engine/rules";
+import { explainFigure as explainRaw } from "./engine/explain";
 import { sampleArm, sampleLeg, sampleMultiple } from "./samples";
 import summary from "../eval/results/summary.json";
 
@@ -232,15 +233,74 @@ function verdictHtml(a: Audit) {
     <p class="sub">${txt} Middle reading <b>${a.mid}%</b> (exact ${fmt(a.midExact)}). Low end ${fmt(a.loExact)}, high end ${fmt(a.hiExact)}; whole numbers per ${pdf(C.wholeNumber)}, which does not say round or truncate, so the range uses the wider of the two.</p>`;
 }
 
-function boardHtml(a: Audit) {
+const explainCache = new Map<string, ReturnType<typeof explainRaw>>();
+function explainFigure(x: LimbInput, f: number) {
+  const k = JSON.stringify(x) + "|" + f;
+  if (!explainCache.has(k)) {
+    if (explainCache.size > 50) explainCache.clear();
+    explainCache.set(k, explainRaw(x, f));
+  }
+  return explainCache.get(k)!;
+}
+
+function boardHtml(a: Audit, x: LimbInput) {
   if (!a.boardCheck?.length) return "";
-  return `<ul class="deciding">${a.boardCheck
-    .map((b) =>
-      b.verdict === "inside"
-        ? `<li><span class="nums">${b.figure}%</span> is inside the legal range for these findings.</li>`
-        : `<li class="cross"><span class="nums">${b.figure}%</span> is ${b.verdict} the legal range (${a.range.lo}–${a.range.hi}%). If these findings are what was recorded, this figure cannot come from the rules' arithmetic alone. Ask which finding or reading produced it.</li>`,
-    )
-    .join("")}</ul>`;
+  return a.boardCheck
+    .map((b) => {
+      if (b.verdict === "inside") return `<ul class="deciding"><li><span class="nums">${b.figure}%</span> is inside the legal range for these findings.</li></ul>`;
+      const e = explainFigure(x, b.figure);
+      const head = `<p class="explain-head"><span class="nums">${b.figure}%</span> is ${b.verdict} the legal range (${a.range.lo}–${a.range.hi}%). It cannot come from these findings.</p>`;
+      if (e.status !== "explained")
+        return `<div class="explain">${head}<p class="hint">No combination of up to three changed findings makes ${b.figure}% lawful (searched ${e.searched.toLocaleString()} versions of the findings). The gap is too large to be a grading choice.</p></div>`;
+      const items = e.hypotheses
+        .map((h) => `<li><span class="nums">${h.range.lo}–${h.range.hi}%</span> if ${h.edits.map((d) => `<b>${esc(d.label)}</b>`).join(" and ")}</li>`)
+        .join("");
+      const one = e.hypotheses[0]!.edits.length === 1 && e.hypotheses.every((h) => h.edits.length === 1);
+      return `<div class="explain">${head}
+        <h3>What would make ${b.figure}% lawful</h3>
+        <p class="hint">${one ? "Any one" : "The smallest set"} of these changes to the findings would put ${b.figure}% inside the legal range. We searched ${e.searched.toLocaleString()} versions of the findings and re-scored each with the same rules. These are possibilities to ask about, not what happened.</p>
+        <ul class="deciding">${items}</ul></div>`;
+    })
+    .join("");
+}
+
+const QUESTION: [RegExp, (x: LimbInput) => string, (x: LimbInput) => Cite][] = [
+  [/^rom\.(\w+)/, () => "What grade (mild, moderate or severe) or measured loss of movement was recorded for each joint, and how was it measured?", (x) => (x.limb === "upper" ? C.armRom : C.lowerRom)],
+  [/^mrc\./, () => "What MRC grades were recorded for the muscle groups around each joint?", (x) => (x.limb === "upper" ? C.armStrength : C.lowerStrength)],
+  [/^coordination/, () => "What percentage loss was recorded for each of the ten Form A activities?", () => C.armCoord],
+  [/^stability/, () => "What percentage loss was recorded for each of the ten Form B activities?", () => C.stability],
+  [/^onset/, () => "Was the condition recorded as congenital or acquired? The extra weightage for the dominant arm applies only to acquired conditions.", () => C.dominance],
+  [/^dominant/, () => "Which arm was recorded as dominant, and how was that established?", () => C.dominance],
+  [/^(grip|pinch)/, () => "What grip and pinch strength loss was recorded, and against what reference?", () => C.handStrength],
+  [/^pre\./, () => "Which grips (opposition, lateral pinch, cylindrical, spherical, hook) were recorded as lost?", () => C.prehension],
+  [/^sens\./, () => "What sensation was recorded for each finger (intact, partial with what %, or complete loss)?", () => C.handSensation],
+  [/^ex\./, () => "What additional weightage (deformity, pain, sensation, complications) was given, and on what finding?", (x) => (x.limb === "upper" ? C.upperExtras : C.lowerExtras)],
+  [/^short/, () => "What limb shortening was measured, and how was a part-inch counted?", (x) => (x.limb === "upper" ? C.upperShortening : C.lowerExtras)],
+];
+
+function questionsHtml(a: Audit, x: LimbInput) {
+  const out = (a.boardCheck ?? []).filter((b) => b.verdict !== "inside");
+  if (!out.length) return "";
+  const fields = new Set<string>();
+  for (const b of out) for (const h of explainFigure(x, b.figure).hypotheses) for (const d of h.edits) fields.add(d.field);
+  const qs: string[] = [];
+  const seen = new Set<string>();
+  for (const f of fields)
+    for (const [re, q, cite] of QUESTION)
+      if (re.test(f)) {
+        const text = q(x);
+        if (!seen.has(text)) {
+          seen.add(text);
+          qs.push(`<li>${esc(text)} ${pdf(cite(x))}</li>`);
+        }
+        break;
+      }
+  qs.push(`<li>The rules require a whole number but do not say whether to round or truncate. Which was used? ${pdf(C.wholeNumber)}</li>`);
+  if (x.limb === "lower") qs.push(`<li>The rules do not say how mobility and stability are merged for the leg. Which method was used? ${pdf(C.lowerMergeGap)}</li>`);
+  qs.push(`<li>Please share the complete working sheet (each component, its value and the formula) behind the ${out.map((b) => b.figure + "%").join(" and ")} figure${out.length > 1 ? "s" : ""}.</li>`);
+  return `<div class="questions"><h3>Questions to ask the board</h3>
+    <p class="hint">Polite, specific requests for the working, built from the search above. They ask what was recorded; they do not claim anyone made a mistake.</p>
+    <ol>${qs.join("")}</ol></div>`;
 }
 
 function decidingHtml(a: Audit) {
@@ -326,9 +386,9 @@ function resultHtml() {
     : "";
   return `<div class="card">
     <div class="printhead">Show the Working · audit of arithmetic, not a certificate · ${esc(SOURCE.title)} · printed ${new Date().toLocaleDateString()}</div>
-    <h2>Result</h2>${verdictHtml(a)}${barHtml(a, board)}${boardHtml(a)}
+    <h2>Result</h2>${verdictHtml(a)}${barHtml(a, board)}${boardHtml(a, x)}
     <h3>What decides it</h3>${decidingHtml(a)}${merge}
-    <h3>The working</h3>${sheetHtml(a)}
+    <h3>The working</h3>${sheetHtml(a)}${questionsHtml(a, x)}
     <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the working</button></div>
   </div>${aiHtml()}`;
 }
@@ -346,6 +406,16 @@ function shell() {
   <div class="samples noprint"><span class="lbl">Made-up samples</span>
     <button data-sample="arm">Arm, dominant side</button><button data-sample="leg">Knee and ankle</button><button data-sample="multi">Two conditions</button><button data-sample="clear">Clear</button></div>
   <div class="grid"><div class="formcol" id="form"></div><div id="result"></div></div>
+  <section class="card tested noprint">
+    <h2>How we tested it, and what testing changed</h2>
+    <table class="sheet"><thead><tr><th>Check</th><th>Result</th><th>What it changed</th></tr></thead><tbody>
+      <tr><td>A second calculator, written separately from the Gazette text alone, run on the same 60 made-up cases</td><td class="n">v1: 22/60 identical<br>v2: 27/60 identical<br>60/60 overlap</td><td>Found two mistakes in v1: a "take the higher of mobility and stability" reading the rules never use (it made 17 leg ranges too wide) and part-inch shortening. Both fixed. The 33 cases that still differ do so only because the second calculator rounds at every step, which the rules do not ask for.</td></tr>
+      <tr><td>A general AI model asked the same cases (panel above)</td><td class="n">2/30 vs 19/30<br>inside the range (same 30 cases)</td><td>Why this page computes with code and uses no AI for numbers.</td></tr>
+      <tr><td>Figure explainer: every suggested change is replayed from scratch and re-scored</td><td class="n">5 unit tests</td><td>Only changes that really make the figure lawful are shown.</td></tr>
+      <tr><td>Browser test of the whole page, including phone width</td><td class="n">11 checks</td><td>On a phone the result sat below a long form, so the verdict now stays pinned to the bottom of the screen. A label overlap seen on the live page was moved.</td></tr>
+    </tbody></table>
+    <p class="hint">Dated log of every change: <a href="https://github.com/debi910/show-the-working/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>. Code and test data: <a href="https://github.com/debi910/show-the-working" target="_blank" rel="noopener">GitHub</a>.</p>
+  </section>
   <footer>
     <p><b>Source:</b> <a href="${SOURCE.url}" target="_blank" rel="noopener">${esc(SOURCE.title)}</a>, Annexure (Locomotor, Section A), printed pp.187–193 (listed on the <a href="${SOURCE.listing}" target="_blank" rel="noopener">DEPwD documents page</a>). Page links open the PDF at that page where the viewer supports it.</p>
     <table><tr><th>Part</th><th>Status</th></tr>
@@ -355,7 +425,7 @@ function shell() {
       <tr><td>Form A/B activity names</td><td>Not shown: labelled Activity 1–10</td></tr>
       <tr><td>Vision, hearing and other sections</td><td>Not covered</td></tr></table>
     <p>This page checks arithmetic only. It does not examine anyone, and it is not medical or legal advice. Nothing you type leaves your browser.</p>
-  </footer></div>`;
+  </footer></div><div id="mobilebar" class="noprint"></div>`;
 }
 
 function renderForm() {
@@ -363,6 +433,11 @@ function renderForm() {
 }
 function renderResult() {
   document.getElementById("result")!.innerHTML = resultHtml();
+  // Phones: the result sits below a long form, so keep the verdict in view with a jump link.
+  const v = document.querySelector("#result .verdict");
+  const bar = document.getElementById("mobilebar")!;
+  bar.innerHTML = v ? `<a href="#result">${v.innerHTML} <span>see the working ↓</span></a>` : "";
+  bar.className = v ? (v.className.replace("verdict", "").trim() || "") : "hidden";
 }
 
 shell();

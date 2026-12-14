@@ -12,6 +12,14 @@ This tool does not guess a single number. It works out:
 - **Deciding findings**: which one reading moves the result across 40%.
 - **The working**: every step at its low, middle and high reading, each linked to its Gazette page and clause.
 - **Board check**: whether a figure you were given (for example 60 or 32) can come from those findings at all.
+- **Explain this figure**: if it can't, a search over the findings (up to three changes, every candidate re-scored by the same rules) finds the smallest changes that would make that figure lawful. Example: 32% on the sample arm is reachable only if onset was recorded as congenital, or the arm as non-dominant, or the shoulder graded mild, or its strength one MRC grade better.
+- **Questions for the board**: a printable, clause-cited list of what to ask for, built from that search. Template text only; it asks what was recorded and accuses no one.
+
+| Legal range and board figures | Explaining a figure | Phone |
+|---|---|---|
+| ![](docs/screenshots/01-arm-range.png) | ![](docs/screenshots/02-explain-figure.png) | ![](docs/screenshots/04-phone.png) |
+
+Screenshots are taken by the browser test (`npm run e2e`) using the made-up sample.
 
 It is an audit of arithmetic, not a certificate. It examines no one.
 
@@ -20,6 +28,7 @@ It is an audit of arithmetic, not a certificate. It examines no one.
 ```
 src/engine/rules.ts    every constant and citation, transcribed from Gazette pp.187–193
 src/engine/engine.ts   pure functions: run(findings, reading) -> steps; audit() -> range, deciding findings, board check
+src/engine/explain.ts  search: smallest changes to the findings that make a given figure lawful
 src/main.ts            static page (vanilla TypeScript, no framework); all numbers come from the engine
 eval/                  60 test cases, independent calculator, language-model baseline and scorer
 data/                  hand transcription of the Gazette pages used
@@ -32,7 +41,7 @@ data/                  hand transcription of the Gazette pages used
 ```bash
 git clone https://github.com/debi910/show-the-working && cd show-the-working
 npm ci
-npm test          # 15 engine tests
+npm test          # 20 unit tests (engine + figure explainer)
 npm run dev       # open the printed localhost URL
 ```
 
@@ -40,7 +49,8 @@ npm run dev       # open the printed localhost URL
 
 | Check | What it does | Result |
 |---|---|---|
-| Unit tests | Hand-worked examples from the rules (combining formula, caps, shortening, onset, lower-limb gap) | 15/15 pass |
+| Unit tests | Hand-worked examples from the rules (combining formula, caps, shortening, onset, lower-limb gap); explainer hypotheses replayed from scratch | 20/20 pass |
+| Browser test (`npm run e2e`, also runs in CI before every deploy) | Golden path, the 60/32 explanation, leg gap, 58% multiple, "not covered", no sideways scroll at 390 px, no console errors | 11/11 pass |
 | Independent calculator | A second implementation (`eval/independent/calc.py`) written from the transcription alone, run on the same 60 cases | v1: 22/60 identical ranges. v2 after fixing what the disagreements exposed: **27/60 identical, 60/60 overlapping**. The other 33 differ only because the second calculator rounds at every step, which the Gazette does not ask for (see CHANGELOG). |
 | Language-model baseline | Same cases sent to `openai/gpt-oss-120b` on Groq (temperature 0, one run), once as a plain question (B1) and once with the rules pasted in (B2); scored against the legal range | On the **same 30 cases** (C01–C30, both prompts answered): plain question **2/30 inside the legal range (7%)**, wrong side of 40% in 7/29; rules pasted in **19/30 (63%)**, wrong side of 40% in 1/29. B1 on all 60: 11/60 (18%), with 8 of its 11 hits in the 10 multiple-disability cases. B2 stopped at 30/60 on the free-tier rate limit (run continuing). |
 

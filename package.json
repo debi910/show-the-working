@@ -11,11 +11,13 @@
     "eval:truth": "tsx eval/ground_truth.ts",
     "eval:compare": "tsx eval/compare.ts",
     "eval:baseline": "node eval/baseline.mjs",
-    "eval:score": "node eval/score.mjs"
+    "eval:score": "node eval/score.mjs",
+    "e2e": "node tests/e2e.mjs"
   },
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "puppeteer-core": "^26.1.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",

@@ -1,0 +1,19 @@
+{
+  "name": "show-the-working",
+  "version": "0.1.0",
+  "description": "Shows the clause-by-clause working behind an Indian locomotor disability percentage (RPwD guidelines, 18 Nov 2026)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}

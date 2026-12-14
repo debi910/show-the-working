@@ -85,6 +85,13 @@ Other scripts: `npm run eval:cases` (regenerate the 60 cases, seed 20261118), `n
 
 Code: MIT.
 
+## Credits and AI use
+
+- **Team:** solo entry by debi910. Debi chose the problem, approved scope at each stage, ran the AI baseline on their own Groq key, and tested the app.
+- **AI help:** research, code and tests were written with Claude (Anthropic) as an AI pair programmer, working from Debi's brief and decisions. `openai/gpt-oss-120b` on Groq is used only in `eval/` as the baseline being compared against; the app itself makes no AI calls.
+- **Open-source tools:** TypeScript, Vite, Vitest, tsx, puppeteer-core (browser test), GitHub Actions and Pages. No code was reused from earlier projects.
+- **Data:** Government of India Gazette (see Data sources). The 60 test cases and samples are made up.
+
 ## Built during the event
 
 All code was written during the Silicon Valley Buildathon (Nov 8 – Dec 15, 2026). See [CHANGELOG.md](CHANGELOG.md) for the dated log, including what the independent check changed.

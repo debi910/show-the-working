@@ -12,3 +12,9 @@ All work was created during the Silicon Valley Buildathon submission period (Nov
   - Removed a "take the higher of mobility and stability" reading for the lower limb. The Gazette never uses that method; every other merge in Section A uses the combining formula. It had wrongly widened 17 lower-limb ranges (e.g. C22: 30–56 became 46–56).
   - Part-inch shortening: changed the high reading from "count a part inch as a full inch" to pro rata, which is closer to the text (C45: 9–11 became 9–10).
   - Result: **27/60 identical**; the other 33 differ only because the independent calculator also rounds at every intermediate step. That convention is not in the Gazette, but in 2 cases (C23, C33) it moves the low end by 2 points, and in C33 it decides the 40% line. Documented as an open question rather than hidden.
+
+## 2026-12-15
+
+- **00:20** Groq baseline runner (`eval/baseline.mjs`, B1 plain question, B2 with rules pasted) and scorer (`eval/score.mjs`). Not run yet; the page shows "pending" until it is.
+- **22:15 (Dec 14) to 00:40** Web page: findings form for upper limb, lower limb and multiple disabilities; legal-range bar with the 40% line and markers for figures you were given; deciding findings; working sheet with low/mid/high per step and a Gazette page link on each. Vision, hearing and other sections say "not covered" instead of guessing. Checked in headless Chrome: arm sample 37–48%, leg sample 30–50%, 40 + 30 = 58%, no console errors.
+- **00:50** README, MIT licence, GitHub Pages workflow (runs tests before deploying).

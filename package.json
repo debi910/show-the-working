@@ -6,9 +6,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "eval:cases": "tsx eval/make_cases.ts",
+    "eval:truth": "tsx eval/ground_truth.ts",
+    "eval:compare": "tsx eval/compare.ts",
+    "eval:baseline": "node eval/baseline.mjs",
+    "eval:score": "node eval/score.mjs"
   },
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",

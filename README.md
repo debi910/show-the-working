@@ -1,0 +1,80 @@
+# Show the Working %
+
+**Check the arithmetic behind an Indian locomotor disability percentage, under the rules notified on 18 Nov 2026. See the legal range, the one finding that decides the 40% line, and every step with its clause.**
+
+Live: _link added after the first deploy_
+
+In India, a 40% disability figure decides reserved college seats and government posts. Boards can disagree a lot. In one 2026 case a student's arm was certified at 60% and later put at 32% ([Calcutta HC, LiveLaw](https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391)). The new rules ([Gazette S.O. 6289(E)](https://cdnbbsr.s3waas.gov.in/s3e58aea67b01fa747687f038dfde066f6/uploads/2026/12/20261201399308783.pdf), 18 Nov 2026) give the arithmetic. They also leave room: grade bands such as "moderate = up to 2/3", partial values, and one gap where the text never says how to merge two leg scores.
+
+This tool does not guess a single number. It works out:
+
+- **Legal range**: the lowest and highest whole-number result that the rules allow for the findings you enter.
+- **Deciding findings**: which one reading moves the result across 40%.
+- **The working**: every step at its low, middle and high reading, each linked to its Gazette page and clause.
+- **Board check**: whether a figure you were given (for example 60 or 32) can come from those findings at all.
+
+It is an audit of arithmetic, not a certificate. It examines no one.
+
+## Architecture
+
+```
+src/engine/rules.ts    every constant and citation, transcribed from Gazette pp.187–193
+src/engine/engine.ts   pure functions: run(findings, reading) -> steps; audit() -> range, deciding findings, board check
+src/main.ts            static page (vanilla TypeScript, no framework); all numbers come from the engine
+eval/                  60 test cases, independent calculator, language-model baseline and scorer
+data/                  hand transcription of the Gazette pages used
+```
+
+"AI explains, code computes": the page makes no model calls. A language model is used only in `eval/` as a baseline to compare against.
+
+## Setup
+
+```bash
+git clone https://github.com/debi910/show-the-working && cd show-the-working
+npm ci
+npm test          # 15 engine tests
+npm run dev       # open the printed localhost URL
+```
+
+## Evaluation
+
+| Check | What it does | Result |
+|---|---|---|
+| Unit tests | Hand-worked examples from the rules (combining formula, caps, shortening, onset, lower-limb gap) | 15/15 pass |
+| Independent calculator | A second implementation (`eval/independent/calc.py`) written from the transcription alone, run on the same 60 cases | v1: 22/60 identical ranges. v2 after fixing what the disagreements exposed: **27/60 identical, 60/60 overlapping**. The other 33 differ only because the second calculator rounds at every step, which the Gazette does not ask for (see CHANGELOG). |
+| Language-model baseline | Same 60 cases sent to a Groq-hosted model, once as a plain question (B1) and once with the rules pasted in (B2); scored against the legal range | **Pending**: not run yet. No numbers are claimed until it is. |
+
+Run the baseline yourself (free Groq key; keep it in your shell, never in the repo):
+
+```bash
+export GROQ_API_KEY=...            # your own key
+npm run eval:baseline -- --baselines B1,B2
+npm run eval:score                 # writes eval/results/summary.json, shown on the page
+```
+
+Other scripts: `npm run eval:cases` (regenerate the 60 cases, seed 20261118), `npm run eval:truth` (legal ranges), `npm run eval:compare` (independent calculator comparison).
+
+## Real, proxy, mocked
+
+| Part | Status |
+|---|---|
+| Rules arithmetic for upper and lower limb | **Real**: transcribed from the Gazette, pp.187–193, every step cited |
+| Lower-limb mobility and stability merge | **Real gap**: the Gazette does not say; both readings (combining formula, simple sum capped at 90) are shown and the range covers both |
+| Multiple-disability formula (≥25% counted, a + b(100−a)/100) | **Real formula**, cited from news reports ([Business Standard](https://www.business-standard.com/india-news/centre-notifies-revised-disability-assessment-norms-for-8-categories-126112000299_1.html)); the Gazette page is not yet pinned |
+| Sample patients and the 60 test cases | **Proxy**: made up. No real person's findings are public |
+| Form A/B activity names | **Missing**: labelled Activity 1–10 |
+| Vision, hearing and other sections | **Not covered**: the page says so instead of guessing |
+
+## Data sources and licences
+
+| Source | Use | Licence |
+|---|---|---|
+| [Gazette of India S.O. 6289(E), 18 Nov 2026](https://cdnbbsr.s3waas.gov.in/s3e58aea67b01fa747687f038dfde066f6/uploads/2026/12/20261201399308783.pdf), listed on [DEPwD Documents](https://depwd.gov.in/en/documents/) | Rule constants, citations, transcription in `data/` | Government of India publication; no licence is stated on the document |
+| [LiveLaw report, Calcutta HC](https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391) | The 60% vs 32% example in the story text | Linked only, not copied |
+| [Business Standard, 20 Nov 2026](https://www.business-standard.com/india-news/centre-notifies-revised-disability-assessment-norms-for-8-categories-126112000299_1.html) | Multiple-disability formula and example | Linked only, not copied |
+
+Code: MIT.
+
+## Built during the event
+
+All code was written during the Silicon Valley Buildathon (Nov 8 – Dec 15, 2026). See [CHANGELOG.md](CHANGELOG.md) for the dated log, including what the independent check changed.

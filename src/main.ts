@@ -5,6 +5,7 @@ import { audit, combineMultiple, emptyLower, emptyUpper, type Audit, type LimbIn
 import { C, EXTRAS, LOWER_ROM_WEIGHT, SENSATION_DIGIT, SOURCE, UPPER_ROM_WEIGHT, type Cite } from "./engine/rules";
 import { explainFigure as explainRaw } from "./engine/explain";
 import { compareAssessments } from "./engine/compare";
+import { bodyMapHtml, updateBodyMap } from "./bodymap";
 import { sampleArm, sampleLeg, sampleMultiple, sampleReportPair } from "./samples";
 import summary from "../eval/results/summary.json";
 
@@ -166,9 +167,9 @@ function sums(x: LimbInput): Record<string, string> {
 
 function limbForm(x: LimbInput, withFigures: boolean) {
   const s = sums(x);
-  const fig = withFigures
+  const fig = bodyMapHtml(x) + (withFigures
     ? section("fig", "Figure you were given", s.fig!, `<div class="field wide"><label>Certificate or board %<span class="w">optional, e.g. 60, 32</span></label><input type="text" inputmode="numeric" data-k="board" value="${esc(state.board)}" placeholder="e.g. 60, 32"></div><p class="hint">We check whether these figures can come from the findings below.</p>`)
-    : "";
+    : "");
   if (x.limb === "lower")
     return (
       fig +
@@ -537,7 +538,7 @@ function evidenceHtml() {
       <div class="ev-grid">
         ${ai}
         <div class="ev-card"><span class="stat">2 bugs</span><p>found by a second calculator, written separately from the rules text, and then fixed. The two now agree or overlap on all 60 test cases.</p></div>
-        <div class="ev-card"><span class="stat">27 + 15</span><p>unit tests and browser checks run before every deploy, including the phone layout and share links.</p></div>
+        <div class="ev-card"><span class="stat">27 + 17</span><p>unit tests and browser checks run before every deploy, including the phone layout and share links.</p></div>
         <div class="ev-card"><span class="stat">pp. 187–193</span><p>Every step links to its page and clause in the Gazette of 18 Nov 2026.</p></div>
       </div>
       <details class="more"><summary>What testing changed</summary>
@@ -653,6 +654,7 @@ function renderResult() {
   if (touched) history.replaceState(null, "", encodeState());
 }
 function updateSummaries() {
+  if (state.kind === "upper" || state.kind === "lower" || state.kind === "compare") updateBodyMap(document.getElementById("form")!, cur());
   if (state.kind === "upper" || state.kind === "lower" || state.kind === "compare")
     for (const [id, text] of Object.entries(sums(cur()))) {
       const el = document.querySelector(`[data-sum="${id}"]`);
@@ -684,7 +686,28 @@ app.addEventListener(
   },
   true,
 );
+function openJoint(j: string) {
+  open.add("rom");
+  const sec = document.querySelector<HTMLDetailsElement>('[data-sec="rom"]');
+  if (sec) sec.open = true;
+  const field = document.querySelector<HTMLElement>(`[data-k="rom.${j}"]`)?.closest<HTMLElement>(".field");
+  if (!field) return;
+  field.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+  field.querySelector<HTMLElement>("select")?.focus({ preventScroll: true });
+  field.classList.remove("flash");
+  void field.offsetWidth;
+  field.classList.add("flash");
+}
+app.addEventListener("keydown", (ev) => {
+  const g = (ev.target as Element).closest?.("[data-joint]") as HTMLElement | null;
+  if (g && (ev.key === "Enter" || ev.key === " ")) {
+    ev.preventDefault();
+    openJoint(g.dataset.joint!);
+  }
+});
 app.addEventListener("click", (ev) => {
+  const g = (ev.target as Element).closest("[data-joint]") as HTMLElement | null;
+  if (g) return openJoint(g.dataset.joint!);
   const t = (ev.target as HTMLElement).closest("button");
   if (!t) return;
   if (t.id === "print") return window.print();

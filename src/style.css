@@ -338,3 +338,30 @@ table.mini td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); v
 .before summary::-webkit-details-marker { display: none; }
 .before summary svg { width: 16px; height: 16px; flex: none; }
 .before ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; color: var(--muted, #555); }
+
+/* ---------- body map ---------- */
+.bodymap { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--sunk), transparent); }
+.bodymap svg { width: 106px; height: 232px; flex: none; overflow: visible; }
+.bm-body { fill: var(--line); }
+.bm-limb { stroke: var(--line); stroke-linecap: round; fill: none; }
+.bm-limb.on { stroke: var(--line-2); }
+.bm-j { cursor: pointer; outline: none; }
+.bm-hit { fill: transparent; }
+.bm-dot { fill: var(--surface); stroke: var(--text); stroke-width: 2; transform-box: fill-box; transform-origin: center;
+  transition: transform 160ms var(--ease-out), fill 200ms var(--ease-out); }
+.bm-j:hover .bm-dot, .bm-j:focus-visible .bm-dot { transform: scale(1.25); }
+.bm-j:active .bm-dot { transform: scale(1.05); }
+.bm-j:focus-visible .bm-hit { stroke: var(--accent); stroke-width: 2; }
+.bm-j[data-lv="1"] .bm-dot, .bm-legend i[data-lv="1"] { fill: #f6d58a; background: #f6d58a; }
+.bm-j[data-lv="2"] .bm-dot, .bm-legend i[data-lv="2"] { fill: #ea8a3a; background: #ea8a3a; }
+.bm-j[data-lv="3"] .bm-dot, .bm-legend i[data-lv="3"] { fill: var(--bad); background: var(--bad); }
+.bm-side { min-width: 0; }
+.bm-title { margin: 0 0 4px; font-weight: 600; }
+.bm-side .hint { margin: 0 0 10px; }
+.bm-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.bm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bm-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.field.flash { animation: flash 900ms var(--ease-out); border-radius: 10px; }
+@keyframes flash { 0% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .bm-dot { transition: none; } .field.flash { animation: none; } }
+@media print { .bodymap { display: none; } }

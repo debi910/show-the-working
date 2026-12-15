@@ -55,6 +55,17 @@ try {
   check("leg sample legal range 30–50%", v.includes("30–50%"), v);
   r = await text("#result");
   check("leg shows the mobility/stability gap", r.includes("never say how to merge"), "");
+  // body map: knee is graded moderate in the sample; tapping it opens and focuses the knee field
+  const kneeLv = await p.$eval("[data-joint='knee']", (e) => e.dataset.lv);
+  check("body map colours the knee as moderate", kneeLv === "2", kneeLv);
+  await p.$eval("[data-sec='rom']", (e) => (e.open = false));
+  await p.$eval("[data-joint='knee'] .bm-dot", (e) => e.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+  await sleep(600);
+  const focused = await p.evaluate(() => document.activeElement?.getAttribute("data-k"));
+  check("tapping the knee opens its field", focused === "rom.knee", focused);
+  await (await p.$(".bodymap")).scrollIntoView();
+  await p.evaluate(() => window.scrollBy(0, -90));
+  await p.screenshot({ path: "docs/screenshots/06-body-map.png" });
   await (await p.$(".note.warn")).scrollIntoView();
   await p.screenshot({ path: "docs/screenshots/03-leg-gap.png" });
 

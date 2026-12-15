@@ -33,7 +33,7 @@ function loadFromLink() {
   }
   return false;
 }
-loadFromLink();
+let touched = loadFromLink(); // keep the address short until the person changes something
 
 /** The findings the form is editing right now. */
 const cur = (): LimbInput => (state.kind === "compare" ? state.cmp[state.cmp.side] : state.kind === "lower" ? state.lower : state.upper);
@@ -494,7 +494,7 @@ function renderForm() {
 }
 function renderResult() {
   document.getElementById("result")!.innerHTML = resultHtml();
-  history.replaceState(null, "", encodeState());
+  if (touched) history.replaceState(null, "", encodeState());
   // Phones: the result sits below a long form, so keep the verdict in view with a jump link.
   const v = document.querySelector("#result .verdict");
   const bar = document.getElementById("mobilebar")!;
@@ -509,6 +509,7 @@ renderResult();
 app.addEventListener("input", (ev) => {
   const el = ev.target as HTMLElement;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement) || !el.dataset.k) return;
+  touched = true;
   const rerenderForm = readField(el);
   if (rerenderForm) renderForm();
   renderResult();
@@ -517,6 +518,7 @@ app.addEventListener("click", (ev) => {
   const t = (ev.target as HTMLElement).closest("button");
   if (!t) return;
   if (t.id === "print") return window.print();
+  if (t.id !== "share") touched = true;
   if (t.id === "share") {
     const url = location.origin + location.pathname + encodeState();
     const msg = document.getElementById("sharemsg")!;

@@ -100,6 +100,7 @@ Code: MIT.
 - **Team:** solo entry by debi910. Debi chose the problem, approved scope at each stage, ran the AI baseline on their own Groq key, and tested the app.
 - **AI help:** research, code and tests were written with Claude (Anthropic) as an AI pair programmer, working from Debi's brief and decisions. `openai/gpt-oss-120b` on Groq is used only in `eval/` as the baseline being compared against; the app itself makes no AI calls.
 - **Open-source tools:** TypeScript, Vite, Vitest, tsx, puppeteer-core (browser test), GitHub Actions and Pages. Fonts: Inter and JetBrains Mono (SIL Open Font Licence, via Fontsource). Motion and interaction rules follow Emil Kowalski's public design guidance (github.com/emilkowalski/skills); no code was copied from it. No code was reused from earlier projects.
+- **Demo video:** made with AI help. Narration is a synthetic voice (Kokoro-82M via kokoro-onnx, Apache 2.0), not a recording of Debi. Screen clips were captured from the real app with Playwright; the cards use real images of the Gazette (S.O. 6289(E)) and the LiveLaw headline as cited sources.
 - **Data:** Government of India Gazette (see Data sources). The 60 test cases and samples are made up.
 
 ## Built during the event

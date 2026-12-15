@@ -527,9 +527,9 @@ function evidenceHtml() {
   const ai = b1
     ? `<div class="ev-card wide">
         <p class="eyebrow">Why not just ask an AI?</p>
-        <h3>How often a general AI model's answer landed inside the range</h3>
+        <h3>How often an open AI model's answer landed inside the range</h3>
         ${bar("Asked plainly", b1)}${bar("With the rules pasted in", b2)}
-        <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? (sm.common.cases === b1.answers ? ` (all ${sm.common.cases})` : ` (the ${sm.common.cases} cases both prompts answered)`) : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. That's why the numbers here come from code. Raw answers are in <code>eval/results/</code>.</p>
+        <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? (sm.common.cases === b1.answers ? ` (all ${sm.common.cases})` : ` (the ${sm.common.cases} cases both prompts answered)`) : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. Frontier models (Claude, Gemini, GPT) were not tested and may do better; even so, a chat answer gives one number with no range or clause trail. That's why the numbers here come from code. Raw answers are in <code>eval/results/</code>.</p>
       </div>`
     : `<div class="ev-card wide"><p class="eyebrow">Why not just ask an AI?</p><p class="hint">Baseline not run yet.</p></div>`;
   return `<section class="evidence" id="evidence">

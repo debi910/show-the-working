@@ -59,6 +59,25 @@ try {
   await click("Two conditions");
   check("40% + 30% = 58%", (await text(".verdict")).includes("58%"), await text(".verdict"));
 
+  // 4b. Compare two reports of the same arm: the gap is split across the findings that changed
+  await click("Two boards, same arm");
+  v = await text(".verdict");
+  check("compare: 58% → 28%", v.includes("58%") && v.includes("28%"), v);
+  r = await text("#result");
+  check("compare: onset is the biggest cause (−10)", r.includes("biggest single cause is onset (−10 points)"), r.slice(0, 200));
+  await (await p.$(".shares")).scrollIntoView();
+  await p.screenshot({ path: "docs/screenshots/05-compare.png" });
+
+  // 4c. Share link: reopening the URL restores the same comparison
+  const url = p.url();
+  check("share link holds the findings in the # part", /#s=[A-Za-z0-9_-]+$/.test(url), url.slice(0, 80));
+  const p2 = await browser.newPage();
+  p2.on("pageerror", (e) => errors.push(e.message));
+  await p2.goto(url, { waitUntil: "networkidle0" });
+  const v2 = await p2.$eval(".verdict", (e) => e.textContent.replace(/\s+/g, " ").trim());
+  check("share link reopens the same result", v2 === v, v2);
+  await p2.close();
+
   // 5. Not covered says so
   await click("Vision, hearing, other");
   check("vision/hearing not guessed", (await text("#result")).includes("We won't guess"), "");

@@ -25,3 +25,24 @@ export function sampleLeg(): LowerInput {
 }
 
 export const sampleMultiple = (): number[] => [40, 30];
+
+// Two MADE-UP reports of the same arm, shaped like the 60% vs 32% story (not the real person's findings, which are not public).
+export function sampleReportPair(): [UpperInput, UpperInput] {
+  const first = emptyUpper();
+  first.rom.shoulder = { grade: "severe" };
+  first.rom.elbow = { grade: "moderate" };
+  first.strength.shoulder = [2, 3];
+  first.coordination = [50, 50, 25];
+  first.gripLossPct = 40;
+  first.dominantSide = true;
+  first.onset = "acquired";
+  const appeal = emptyUpper();
+  appeal.rom.shoulder = { grade: "moderate" };
+  appeal.rom.elbow = { grade: "mild" };
+  appeal.strength.shoulder = [4, 4];
+  appeal.coordination = [50, 25, 25];
+  appeal.gripLossPct = 20;
+  appeal.dominantSide = true;
+  appeal.onset = "congenital";
+  return [first, appeal];
+}

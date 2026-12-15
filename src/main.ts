@@ -2,19 +2,41 @@ import "./style.css";
 import { audit, combineMultiple, emptyLower, emptyUpper, type Audit, type LimbInput, type LowerInput, type Mrc, type RomFinding, type SensationFinding, type Step, type UpperInput } from "./engine/engine";
 import { C, EXTRAS, LOWER_ROM_WEIGHT, SENSATION_DIGIT, SOURCE, UPPER_ROM_WEIGHT, type Cite } from "./engine/rules";
 import { explainFigure as explainRaw } from "./engine/explain";
-import { sampleArm, sampleLeg, sampleMultiple } from "./samples";
+import { sampleArm, sampleLeg, sampleMultiple, sampleReportPair } from "./samples";
+import { compareAssessments } from "./engine/compare";
 import summary from "../eval/results/summary.json";
 
 // AI explains, code computes: every number on this page comes from src/engine. Nothing here calls a model.
 
-type Kind = "upper" | "lower" | "multiple" | "other";
+type Kind = "upper" | "lower" | "multiple" | "compare" | "other";
 const state = {
   kind: "upper" as Kind,
   upper: sampleArm(),
   lower: sampleLeg(),
   multiple: sampleMultiple().join(", "),
   board: "60, 32",
+  cmp: { side: "a" as "a" | "b", a: sampleReportPair()[0] as LimbInput, b: sampleReportPair()[1] as LimbInput },
 };
+// Share link: the findings live after the "#", which browsers never send to the server.
+const encodeState = () => "#s=" + btoa(encodeURIComponent(JSON.stringify(state))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function loadFromLink() {
+  const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
+  if (!m) return false;
+  try {
+    const saved = JSON.parse(decodeURIComponent(atob(m[1]!.replace(/-/g, "+").replace(/_/g, "/"))));
+    if (saved && typeof saved === "object" && ["upper", "lower", "multiple", "compare", "other"].includes(saved.kind)) {
+      Object.assign(state, saved);
+      return true;
+    }
+  } catch {
+    /* a broken link just opens the default sample */
+  }
+  return false;
+}
+loadFromLink();
+
+/** The findings the form is editing right now. */
+const cur = (): LimbInput => (state.kind === "compare" ? state.cmp[state.cmp.side] : state.kind === "lower" ? state.lower : state.upper);
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -117,6 +139,7 @@ function formHtml() {
     ["upper", "Upper limb"],
     ["lower", "Lower limb"],
     ["multiple", "Multiple disabilities"],
+    ["compare", "Compare two reports"],
     ["other", "Vision, hearing, other"],
   ];
   const head = `<div class="kinds">${kinds.map(([k, l]) => `<button data-kind="${k}" class="${state.kind === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -126,7 +149,14 @@ function formHtml() {
   else if (state.kind === "multiple")
     body = `<h3>Each disability's percentage</h3><input type="text" data-k="multi" value="${esc(state.multiple)}" placeholder="e.g. 40, 30">
       <p class="hint">Conditions under 25% are not counted. Combined with a + b(100 − a)/100.</p>`;
-  else body = `<p class="hint">Not covered.</p>`;
+  else if (state.kind === "compare") {
+    const c = state.cmp;
+    const limb = c.a.limb;
+    body = `<p class="hint">Enter what each board recorded for the same limb. The result splits the difference between the two percentages across the findings that changed.</p>
+      <div class="kinds"><button data-cmplimb="upper" class="${limb === "upper" ? "on" : ""}">Arm</button><button data-cmplimb="lower" class="${limb === "lower" ? "on" : ""}">Leg</button></div>
+      <div class="kinds tabs"><button data-side="a" class="${c.side === "a" ? "on" : ""}">Report 1 (first board)</button><button data-side="b" class="${c.side === "b" ? "on" : ""}">Report 2 (later board)</button></div>
+      ${limb === "upper" ? upperForm(c[c.side] as UpperInput) : lowerForm(c[c.side] as LowerInput)}`;
+  } else body = `<p class="hint">Not covered.</p>`;
   const board = state.kind === "upper" || state.kind === "lower" ? `<h3>Figures you were given (optional)</h3><input type="text" data-k="board" value="${esc(state.board)}" placeholder="e.g. 60, 32"><p class="hint">Certificate or board figures to check against the legal range.</p>` : "";
   return `<div class="card"><h2>Findings</h2>${head}${body}${board}</div>`;
 }
@@ -141,7 +171,7 @@ function readField(el: HTMLInputElement | HTMLSelectElement) {
   const checked = el instanceof HTMLInputElement && el.type === "checkbox" ? el.checked : false;
   if (k === "board") return void (state.board = v);
   if (k === "multi") return void (state.multiple = v);
-  const x = state.kind === "upper" ? state.upper : state.lower;
+  const x = cur();
   const [a, b] = k.split(".") as [string, string | undefined];
   const rom = x.rom as Record<string, RomFinding | undefined>;
   switch (a) {
@@ -162,7 +192,7 @@ function readField(el: HTMLInputElement | HTMLSelectElement) {
     }
     case "coord":
     case "stab": {
-      const arr = a === "coord" ? state.upper.coordination : state.lower.stability;
+      const arr = a === "coord" ? (x as UpperInput).coordination : (x as LowerInput).stability;
       arr[Number(b)] = Math.min(100, num);
       return;
     }
@@ -173,7 +203,7 @@ function readField(el: HTMLInputElement | HTMLSelectElement) {
       x.shorteningInches = num;
       return;
   }
-  const u = state.upper;
+  const u = x as UpperInput;
   switch (a) {
     case "pre":
       if (b === "oppositionFingersLost") u.prehension.oppositionFingersLost = Math.min(4, Math.round(num));
@@ -358,6 +388,35 @@ function aiHtml() {
     <p class="hint">${uneven ? "The rules-pasted run stopped early at the free tier's rate limit, so compare the first table. " : ""}"Wrong side of 40%" counts only cases where the legal range sits wholly on one side of the line. One run per case. Raw answers: <code>eval/results/baseline_raw.jsonl</code>.</p></div>`;
 }
 
+const shareBtn = () => `<button id="share">Copy share link</button><span class="hint" id="sharemsg">The link carries these findings after the "#", which is never sent to any server. Anyone with the link can see them.</span>`;
+
+function compareHtml() {
+  const c = compareAssessments(state.cmp.a, state.cmp.b);
+  if (!c.shares.length)
+    return `<div class="card"><h2>Comparison</h2><p class="sub">The two reports record the same findings, so they give the same result (${c.a.whole}%).</p></div>`;
+  const max = Math.max(...c.shares.map((s) => Math.abs(s.points)), Math.abs(c.rounding), 1);
+  const bar = (v: number) => `<span class="sbar ${v < 0 ? "neg" : "pos"}" style="width:${(Math.abs(v) / max) * 100}%"></span>`;
+  const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
+  const rows = c.shares
+    .map((s) => `<tr><td>${esc(s.label)}<div class="f">${esc(s.from)} → ${esc(s.to)}</div></td><td class="n">${sign(s.points)}</td><td class="sb">${bar(s.points)}</td></tr>`)
+    .join("");
+  const round = Math.abs(c.rounding) >= 0.005 ? `<tr><td>Rounding each total to a whole number<div class="f">${fmt(c.a.exact)} → ${c.a.whole}, ${fmt(c.b.exact)} → ${c.b.whole}</div></td><td class="n">${sign(c.rounding)}</td><td class="sb">${bar(c.rounding)}</td></tr>` : "";
+  const top = c.shares[0]!;
+  return `<div class="card">
+    <div class="printhead">Show the Working · comparison of two assessments · audit of arithmetic, not a certificate · ${esc(SOURCE.title)}</div>
+    <h2>Comparison</h2>
+    <p class="verdict"><span class="num">${c.a.whole}%</span> → <span class="num">${c.b.whole}%</span> <small>(${sign(c.gapWhole)} points)</small></p>
+    <p class="sub">Middle readings of each report under the same rules. Legal range: report 1 ${c.a.range.lo}–${c.a.range.hi}%, report 2 ${c.b.range.lo}–${c.b.range.hi}%. ${
+      c.rangesOverlap ? "The ranges overlap, so part of the gap could be reading choices alone." : "The ranges do not overlap: the gap comes from different findings, not from how the rules were read."
+    }</p>
+    <h3>Where the ${Math.abs(c.gapWhole)} points come from</h3>
+    <table class="sheet shares"><thead><tr><th>Finding that changed</th><th>Points</th><th></th></tr></thead><tbody>${rows}${round}
+      <tr class="total"><td>Total</td><td class="n">${sign(c.gapWhole)}</td><td></td></tr></tbody></table>
+    <p class="hint">The biggest single cause is <b>${esc(top.label.toLowerCase())}</b> (${sign(top.points)} points). Each share is the finding's average effect over every order in which the changes could be made (Shapley values${c.exactShapley ? ", computed exactly" : ", estimated from 4,000 random orders"}), so shares add up to the gap and the combining formula's overlaps are split fairly. Every value is re-scored by the same engine as the rest of this page.</p>
+    <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the comparison</button>${shareBtn()}</div>
+  </div>`;
+}
+
 function resultHtml() {
   if (state.kind === "other")
     return `<div class="card"><div class="notcovered">This tool covers locomotor (arm and leg) disability only. Vision, hearing, intellectual, mental illness and other sections use different methods. We won't guess.</div></div>`;
@@ -378,7 +437,8 @@ function resultHtml() {
       <table class="sheet"><thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>${steps.lines.join("") || `<tr><td>Only one condition counts</td><td class="n">${fmt(m.exact)}</td></tr>`}</tbody></table>
       <p class="hint">Source: the 18 Nov 2026 rules' multiple-disability formula as reported by <a href="https://www.business-standard.com/india-news/centre-notifies-revised-disability-assessment-norms-for-8-categories-126112000299_1.html" target="_blank" rel="noopener">Business Standard</a> (example 40% + 30% = 58%). The Gazette page for this formula is not yet pinned here.</p></div>`;
   }
-  const x = state.kind === "upper" ? state.upper : state.lower;
+  if (state.kind === "compare") return compareHtml();
+  const x = cur();
   const board = nums(state.board);
   const a = audit(x, board);
   const merge = a.lowerMergeReadings
@@ -389,7 +449,7 @@ function resultHtml() {
     <h2>Result</h2>${verdictHtml(a)}${barHtml(a, board)}${boardHtml(a, x)}
     <h3>What decides it</h3>${decidingHtml(a)}${merge}
     <h3>The working</h3>${sheetHtml(a)}${questionsHtml(a, x)}
-    <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the working</button></div>
+    <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the working</button>${shareBtn()}</div>
   </div>${aiHtml()}`;
 }
 
@@ -404,7 +464,7 @@ function shell() {
   </header>
   <p class="story">A 40% figure decides reserved seats and posts. In 2026 one student's arm was certified at <b>60%</b> and then re-assessed at <b>32%</b> by an appellate board (<a href="https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391" target="_blank" rel="noopener">Calcutta HC, reported by LiveLaw</a>). Enter the recorded findings and see the range of whole-number results the rules allow, which finding decides the 40% line, and every step with its clause.</p>
   <div class="samples noprint"><span class="lbl">Made-up samples</span>
-    <button data-sample="arm">Arm, dominant side</button><button data-sample="leg">Knee and ankle</button><button data-sample="multi">Two conditions</button><button data-sample="clear">Clear</button></div>
+    <button data-sample="arm">Arm, dominant side</button><button data-sample="leg">Knee and ankle</button><button data-sample="multi">Two conditions</button><button data-sample="pair">Two boards, same arm</button><button data-sample="clear">Clear</button></div>
   <div class="grid"><div class="formcol" id="form"></div><div id="result"></div></div>
   <section class="card tested noprint">
     <h2>How we tested it, and what testing changed</h2>
@@ -412,7 +472,8 @@ function shell() {
       <tr><td>A second calculator, written separately from the Gazette text alone, run on the same 60 made-up cases</td><td class="n">v1: 22/60 identical<br>v2: 27/60 identical<br>60/60 overlap</td><td>Found two mistakes in v1: a "take the higher of mobility and stability" reading the rules never use (it made 17 leg ranges too wide) and part-inch shortening. Both fixed. The 33 cases that still differ do so only because the second calculator rounds at every step, which the rules do not ask for.</td></tr>
       <tr><td>A general AI model asked the same cases (panel above)</td><td class="n">2/30 vs 19/30<br>inside the range (same 30 cases)</td><td>Why this page computes with code and uses no AI for numbers.</td></tr>
       <tr><td>Figure explainer: every suggested change is replayed from scratch and re-scored</td><td class="n">5 unit tests</td><td>Only changes that really make the figure lawful are shown.</td></tr>
-      <tr><td>Browser test of the whole page, including phone width</td><td class="n">11 checks</td><td>On a phone the result sat below a long form, so the verdict now stays pinned to the bottom of the screen. A label overlap seen on the live page was moved.</td></tr>
+      <tr><td>Report comparison: shares must add up to the gap and flip sign when the two reports are swapped</td><td class="n">6 unit tests</td><td>Checks the fairness properties the Shapley split promises.</td></tr>
+      <tr><td>Browser test of the whole page, including phone width and reopening a share link</td><td class="n">15 checks</td><td>On a phone the result sat below a long form, so the verdict now stays pinned to the bottom of the screen. A label overlap seen on the live page was moved.</td></tr>
     </tbody></table>
     <p class="hint">Dated log of every change: <a href="https://github.com/debi910/show-the-working/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>. Code and test data: <a href="https://github.com/debi910/show-the-working" target="_blank" rel="noopener">GitHub</a>.</p>
   </section>
@@ -433,6 +494,7 @@ function renderForm() {
 }
 function renderResult() {
   document.getElementById("result")!.innerHTML = resultHtml();
+  history.replaceState(null, "", encodeState());
   // Phones: the result sits below a long form, so keep the verdict in view with a jump link.
   const v = document.querySelector("#result .verdict");
   const bar = document.getElementById("mobilebar")!;
@@ -455,12 +517,28 @@ app.addEventListener("click", (ev) => {
   const t = (ev.target as HTMLElement).closest("button");
   if (!t) return;
   if (t.id === "print") return window.print();
+  if (t.id === "share") {
+    const url = location.origin + location.pathname + encodeState();
+    const msg = document.getElementById("sharemsg")!;
+    navigator.clipboard?.writeText(url).then(
+      () => (msg.textContent = "Link copied. It holds these findings; share it only with people you trust."),
+      () => (msg.textContent = url),
+    ) ?? (msg.textContent = url);
+    return;
+  }
   if (t.dataset.kind) state.kind = t.dataset.kind as Kind;
+  if (t.dataset.side) state.cmp.side = t.dataset.side as "a" | "b";
+  if (t.dataset.cmplimb && t.dataset.cmplimb !== state.cmp.a.limb)
+    state.cmp = t.dataset.cmplimb === "upper" ? { side: "a", a: emptyUpper(), b: emptyUpper() } : { side: "a", a: emptyLower(), b: emptyLower() };
   const s = t.dataset.sample;
   if (s === "arm") Object.assign(state, { kind: "upper", upper: sampleArm(), board: "60, 32" });
   if (s === "leg") Object.assign(state, { kind: "lower", lower: sampleLeg(), board: "" });
   if (s === "multi") Object.assign(state, { kind: "multiple", multiple: sampleMultiple().join(", ") });
-  if (s === "clear") Object.assign(state, { upper: emptyUpper(), lower: emptyLower(), multiple: "", board: "" });
+  if (s === "pair") {
+    const [a, b] = sampleReportPair();
+    Object.assign(state, { kind: "compare", cmp: { side: "a", a, b } });
+  }
+  if (s === "clear") Object.assign(state, { upper: emptyUpper(), lower: emptyLower(), multiple: "", board: "", cmp: { side: "a", a: emptyUpper(), b: emptyUpper() } });
   renderForm();
   renderResult();
 });

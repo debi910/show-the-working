@@ -140,3 +140,9 @@ footer td, footer th { border: 1px solid var(--rule); padding: 4px 8px; text-ali
   #mobilebar span:last-child { font: 13px var(--sans); opacity: .8; align-self: center; }
   .wrap { padding-bottom: 70px; }
 }
+.tabs { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.verdict small { font: 600 16px var(--sans); color: var(--ink-soft); }
+table.shares td.sb { width: 35%; }
+.sbar { display: block; height: 12px; border-radius: 2px; }
+.sbar.neg { background: var(--red); }
+.sbar.pos { background: var(--green); }

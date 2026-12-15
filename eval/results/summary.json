@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T18:50:35.793Z",
+  "generatedAt": "2026-12-15T07:53:37.632Z",
   "cases": 60,
   "groundTruth": "engine legal range (whole numbers)",
   "results": {
@@ -890,14 +890,14 @@
       "baseline": "B2",
       "runs": 1,
       "overall": {
-        "answers": 30,
-        "inRange": 19,
-        "inRangePct": 63,
-        "wrongSideOf40": 1,
-        "benchmarkDecidableAnswers": 29,
-        "wrongSidePct": 3,
-        "meanPointsOutside": 2.3,
-        "gaveARange": 7,
+        "answers": 60,
+        "inRange": 39,
+        "inRangePct": 65,
+        "wrongSideOf40": 2,
+        "benchmarkDecidableAnswers": 57,
+        "wrongSidePct": 4,
+        "meanPointsOutside": 1.8,
+        "gaveARange": 12,
         "unparseable": 0,
         "misses": [
           {
@@ -986,6 +986,86 @@
             "allowed": [
               64,
               75
+            ]
+          },
+          {
+            "id": "C31",
+            "said": 45,
+            "allowed": [
+              41,
+              44
+            ]
+          },
+          {
+            "id": "C41",
+            "said": 43,
+            "allowed": [
+              45,
+              46
+            ]
+          },
+          {
+            "id": "C43",
+            "said": 28,
+            "allowed": [
+              29,
+              30
+            ]
+          },
+          {
+            "id": "C48",
+            "said": 40,
+            "allowed": [
+              21,
+              23
+            ]
+          },
+          {
+            "id": "C50",
+            "said": 50,
+            "allowed": [
+              55,
+              56
+            ]
+          },
+          {
+            "id": "C51",
+            "said": 57,
+            "allowed": [
+              58,
+              58
+            ]
+          },
+          {
+            "id": "C52",
+            "said": 68,
+            "allowed": [
+              70,
+              70
+            ]
+          },
+          {
+            "id": "C55",
+            "said": 79,
+            "allowed": [
+              82,
+              82
+            ]
+          },
+          {
+            "id": "C57",
+            "said": 90,
+            "allowed": [
+              95,
+              95
+            ]
+          },
+          {
+            "id": "C60",
+            "said": 63,
+            "allowed": [
+              65,
+              66
             ]
           }
         ]
@@ -1090,13 +1170,13 @@
           ]
         },
         "lower-measured": {
-          "answers": 10,
-          "inRange": 8,
-          "inRangePct": 80,
+          "answers": 12,
+          "inRange": 9,
+          "inRangePct": 75,
           "wrongSideOf40": 0,
-          "benchmarkDecidableAnswers": 10,
+          "benchmarkDecidableAnswers": 12,
           "wrongSidePct": 0,
-          "meanPointsOutside": 2,
+          "meanPointsOutside": 1.8,
           "gaveARange": 2,
           "unparseable": 0,
           "misses": [
@@ -1115,50 +1195,132 @@
                 64,
                 75
               ]
+            },
+            {
+              "id": "C31",
+              "said": 45,
+              "allowed": [
+                41,
+                44
+              ]
             }
           ]
         },
         "lower-graded": {
-          "answers": 0,
-          "inRange": 0,
-          "inRangePct": 0,
+          "answers": 8,
+          "inRange": 8,
+          "inRangePct": 100,
           "wrongSideOf40": 0,
-          "benchmarkDecidableAnswers": 0,
+          "benchmarkDecidableAnswers": 6,
           "wrongSidePct": 0,
           "meanPointsOutside": 0,
-          "gaveARange": 0,
+          "gaveARange": 3,
           "unparseable": 0,
           "misses": []
         },
         "edge": {
-          "answers": 0,
-          "inRange": 0,
-          "inRangePct": 0,
-          "wrongSideOf40": 0,
-          "benchmarkDecidableAnswers": 0,
-          "wrongSidePct": 0,
-          "meanPointsOutside": 0,
-          "gaveARange": 0,
+          "answers": 10,
+          "inRange": 6,
+          "inRangePct": 60,
+          "wrongSideOf40": 1,
+          "benchmarkDecidableAnswers": 10,
+          "wrongSidePct": 10,
+          "meanPointsOutside": 2.5,
+          "gaveARange": 2,
           "unparseable": 0,
-          "misses": []
+          "misses": [
+            {
+              "id": "C41",
+              "said": 43,
+              "allowed": [
+                45,
+                46
+              ]
+            },
+            {
+              "id": "C43",
+              "said": 28,
+              "allowed": [
+                29,
+                30
+              ]
+            },
+            {
+              "id": "C48",
+              "said": 40,
+              "allowed": [
+                21,
+                23
+              ]
+            },
+            {
+              "id": "C50",
+              "said": 50,
+              "allowed": [
+                55,
+                56
+              ]
+            }
+          ]
         },
         "multiple": {
-          "answers": 0,
-          "inRange": 0,
-          "inRangePct": 0,
+          "answers": 10,
+          "inRange": 5,
+          "inRangePct": 50,
           "wrongSideOf40": 0,
-          "benchmarkDecidableAnswers": 0,
+          "benchmarkDecidableAnswers": 10,
           "wrongSidePct": 0,
-          "meanPointsOutside": 0,
+          "meanPointsOutside": 1.3,
           "gaveARange": 0,
           "unparseable": 0,
-          "misses": []
+          "misses": [
+            {
+              "id": "C51",
+              "said": 57,
+              "allowed": [
+                58,
+                58
+              ]
+            },
+            {
+              "id": "C52",
+              "said": 68,
+              "allowed": [
+                70,
+                70
+              ]
+            },
+            {
+              "id": "C55",
+              "said": 79,
+              "allowed": [
+                82,
+                82
+              ]
+            },
+            {
+              "id": "C57",
+              "said": 90,
+              "allowed": [
+                95,
+                95
+              ]
+            },
+            {
+              "id": "C60",
+              "said": 63,
+              "allowed": [
+                65,
+                66
+              ]
+            }
+          ]
         }
       }
     }
   },
   "common": {
-    "cases": 30,
+    "cases": 60,
     "ids": [
       "C01",
       "C02",
@@ -1189,18 +1351,48 @@
       "C27",
       "C28",
       "C29",
-      "C30"
+      "C30",
+      "C31",
+      "C32",
+      "C33",
+      "C34",
+      "C35",
+      "C36",
+      "C37",
+      "C38",
+      "C39",
+      "C40",
+      "C41",
+      "C42",
+      "C43",
+      "C44",
+      "C45",
+      "C46",
+      "C47",
+      "C48",
+      "C49",
+      "C50",
+      "C51",
+      "C52",
+      "C53",
+      "C54",
+      "C55",
+      "C56",
+      "C57",
+      "C58",
+      "C59",
+      "C60"
     ],
     "results": {
       "openai/gpt-oss-120b|B1": {
-        "answers": 30,
-        "inRange": 2,
-        "inRangePct": 7,
-        "wrongSideOf40": 7,
-        "benchmarkDecidableAnswers": 29,
-        "wrongSidePct": 24,
-        "meanPointsOutside": 16.2,
-        "gaveARange": 19,
+        "answers": 60,
+        "inRange": 11,
+        "inRangePct": 18,
+        "wrongSideOf40": 13,
+        "benchmarkDecidableAnswers": 57,
+        "wrongSidePct": 23,
+        "meanPointsOutside": 13.1,
+        "gaveARange": 31,
         "unparseable": 0,
         "misses": [
           {
@@ -1426,18 +1618,186 @@
               64,
               75
             ]
+          },
+          {
+            "id": "C31",
+            "said": 15,
+            "allowed": [
+              41,
+              44
+            ]
+          },
+          {
+            "id": "C32",
+            "said": 99,
+            "allowed": [
+              58,
+              66
+            ]
+          },
+          {
+            "id": "C33",
+            "said": 37,
+            "allowed": [
+              40,
+              60
+            ]
+          },
+          {
+            "id": "C34",
+            "said": 37,
+            "allowed": [
+              45,
+              59
+            ]
+          },
+          {
+            "id": "C35",
+            "said": 46,
+            "allowed": [
+              50,
+              72
+            ]
+          },
+          {
+            "id": "C36",
+            "said": 31,
+            "allowed": [
+              32,
+              46
+            ]
+          },
+          {
+            "id": "C37",
+            "said": 45,
+            "allowed": [
+              62,
+              86
+            ]
+          },
+          {
+            "id": "C38",
+            "said": 48,
+            "allowed": [
+              51,
+              75
+            ]
+          },
+          {
+            "id": "C40",
+            "said": 92,
+            "allowed": [
+              49,
+              77
+            ]
+          },
+          {
+            "id": "C41",
+            "said": 35,
+            "allowed": [
+              45,
+              46
+            ]
+          },
+          {
+            "id": "C42",
+            "said": 62,
+            "allowed": [
+              55,
+              56
+            ]
+          },
+          {
+            "id": "C43",
+            "said": 50,
+            "allowed": [
+              29,
+              30
+            ]
+          },
+          {
+            "id": "C44",
+            "said": 25,
+            "allowed": [
+              22,
+              22
+            ]
+          },
+          {
+            "id": "C45",
+            "said": 15,
+            "allowed": [
+              9,
+              10
+            ]
+          },
+          {
+            "id": "C46",
+            "said": 19,
+            "allowed": [
+              25,
+              26
+            ]
+          },
+          {
+            "id": "C47",
+            "said": 40,
+            "allowed": [
+              100,
+              100
+            ]
+          },
+          {
+            "id": "C48",
+            "said": 60,
+            "allowed": [
+              21,
+              23
+            ]
+          },
+          {
+            "id": "C49",
+            "said": 5,
+            "allowed": [
+              16,
+              16
+            ]
+          },
+          {
+            "id": "C50",
+            "said": 65,
+            "allowed": [
+              55,
+              56
+            ]
+          },
+          {
+            "id": "C53",
+            "said": 60,
+            "allowed": [
+              50,
+              50
+            ]
+          },
+          {
+            "id": "C58",
+            "said": 54,
+            "allowed": [
+              40,
+              40
+            ]
           }
         ]
       },
       "openai/gpt-oss-120b|B2": {
-        "answers": 30,
-        "inRange": 19,
-        "inRangePct": 63,
-        "wrongSideOf40": 1,
-        "benchmarkDecidableAnswers": 29,
-        "wrongSidePct": 3,
-        "meanPointsOutside": 2.3,
-        "gaveARange": 7,
+        "answers": 60,
+        "inRange": 39,
+        "inRangePct": 65,
+        "wrongSideOf40": 2,
+        "benchmarkDecidableAnswers": 57,
+        "wrongSidePct": 4,
+        "meanPointsOutside": 1.8,
+        "gaveARange": 12,
         "unparseable": 0,
         "misses": [
           {
@@ -1526,6 +1886,86 @@
             "allowed": [
               64,
               75
+            ]
+          },
+          {
+            "id": "C31",
+            "said": 45,
+            "allowed": [
+              41,
+              44
+            ]
+          },
+          {
+            "id": "C41",
+            "said": 43,
+            "allowed": [
+              45,
+              46
+            ]
+          },
+          {
+            "id": "C43",
+            "said": 28,
+            "allowed": [
+              29,
+              30
+            ]
+          },
+          {
+            "id": "C48",
+            "said": 40,
+            "allowed": [
+              21,
+              23
+            ]
+          },
+          {
+            "id": "C50",
+            "said": 50,
+            "allowed": [
+              55,
+              56
+            ]
+          },
+          {
+            "id": "C51",
+            "said": 57,
+            "allowed": [
+              58,
+              58
+            ]
+          },
+          {
+            "id": "C52",
+            "said": 68,
+            "allowed": [
+              70,
+              70
+            ]
+          },
+          {
+            "id": "C55",
+            "said": 79,
+            "allowed": [
+              82,
+              82
+            ]
+          },
+          {
+            "id": "C57",
+            "said": 90,
+            "allowed": [
+              95,
+              95
+            ]
+          },
+          {
+            "id": "C60",
+            "said": 63,
+            "allowed": [
+              65,
+              66
             ]
           }
         ]

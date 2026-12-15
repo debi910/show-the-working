@@ -196,12 +196,9 @@ export function explainFigure(x: LimbInput, figure: number, limit = 5): Explanat
     found.push({ edits: chosen.map((c) => ({ field: c.field, label: c.label })), cost: chosen.reduce((s, c) => s + c.cost, 0), range });
 
   type State = { chosen: Edit[]; d: number };
-  let frontier: State[] = [];
   for (const ed of edits) {
     const r = score([ed]);
-    const d = dist(r, figure);
-    if (d === 0) record([ed], r);
-    frontier.push({ chosen: [ed], d });
+    if (dist(r, figure) === 0) record([ed], r);
   }
   const pairs: State[] = [];
   for (let i = 0; i < edits.length; i++)
@@ -214,7 +211,7 @@ export function explainFigure(x: LimbInput, figure: number, limit = 5): Explanat
       else pairs.push({ chosen, d });
     }
   if (!found.length) {
-    frontier = pairs.sort((a, b) => a.d - b.d).slice(0, 40);
+    const frontier = pairs.sort((a, b) => a.d - b.d).slice(0, 40);
     const seen = new Set<string>();
     for (const s of frontier)
       for (const ed of edits) {

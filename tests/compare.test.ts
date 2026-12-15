@@ -47,4 +47,14 @@ describe("compare two assessments", () => {
   it("refuses to compare an arm with a leg", () => {
     expect(() => compareAssessments(sampleArm(), sampleLeg())).toThrow();
   });
+  it("sampled shares match exact Shapley (unbiased shuffle)", () => {
+    const [a, b] = sampleReportPair();
+    const exact = compareAssessments(a, b);
+    const sampled = compareAssessments(a, b, 4000, 0);
+    expect(sampled.exactShapley).toBe(false);
+    for (const s of exact.shares) {
+      const t = sampled.shares.find((x) => x.field === s.field)!;
+      expect(Math.abs(t.points - s.points)).toBeLessThan(0.35);
+    }
+  });
 });

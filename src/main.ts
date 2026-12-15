@@ -355,7 +355,7 @@ function questions(a: Audit, x: LimbInput) {
 // ---------- result: one limb ----------
 
 const VERDICT = {
-  always: { pill: "Above 40% under every reading", cls: "ok" },
+  always: { pill: "At or above 40% under every reading", cls: "ok" },
   never: { pill: "Below 40% under every reading", cls: "bad" },
   depends: { pill: "Could fall either side of 40%", cls: "warn" },
 } as const;
@@ -365,7 +365,7 @@ function gaugeHtml(a: Audit) {
   const marks = (a.boardCheck ?? [])
     .map((b) => `<span class="g-mark ${b.verdict === "inside" ? "in" : "out"}" style="--x:${p(b.figure)}%" title="Figure given: ${b.figure}%">${b.figure}</span>`)
     .join("");
-  return `<div class="gauge" role="img" aria-label="Legal range ${a.range.lo} to ${a.range.hi} percent, 40 percent line">
+  return `<div class="gauge" role="img" aria-label="Range under the 2026 rules ${a.range.lo} to ${a.range.hi} percent, 40 percent line">
     <div class="g-track"></div>
     <div class="g-band" style="--l:${p(a.range.lo)}%;--w:${Math.max(0.6, p(a.range.hi) - p(a.range.lo))}%"></div>
     <div class="g-mid" style="--x:${p(a.mid)}%" title="Middle reading ${a.mid}%"></div>
@@ -382,14 +382,14 @@ function whyPanel(a: Audit, x: LimbInput) {
     ...ins.map((b) => `<div class="note ok">${ICON.check}<p><b>${b.figure}%</b> is possible from these findings.</p></div>`),
     ...outs.map((b) => {
       const e = explainFigure(x, b.figure);
-      const head = `<b>${b.figure}%</b> can't come from these findings.`;
-      if (e.status !== "explained") return `<div class="note bad explain">${ICON.flag}<div><p>${head} No change of up to three findings makes it lawful (${e.searched.toLocaleString()} versions checked).</p></div></div>`;
+      const head = `<b>${b.figure}%</b> is outside what these findings give under the 2026 rules.`;
+      if (e.status !== "explained") return `<div class="note bad explain">${ICON.flag}<div><p>${head} No change of up to three findings brings it inside (${e.searched.toLocaleString()} versions checked).</p></div></div>`;
       const li = (h: (typeof e.hypotheses)[number]) => `<li><span class="num">${h.range.lo}–${h.range.hi}%</span><span>if ${h.edits.map((d) => `<b>${esc(d.label)}</b>`).join(" and ")}</span></li>`;
       const rest = e.hypotheses.slice(3);
       const items = e.hypotheses.slice(0, 3).map(li).join("") + (rest.length ? `<li class="more"><details><summary>${rest.length} more</summary><ul class="hyp">${rest.map(li).join("")}</ul></details></li>` : "");
       const one = e.hypotheses.every((h) => h.edits.length === 1);
-      return `<div class="note bad explain">${ICON.flag}<div><p>${head} ${one ? "Any one" : "The smallest set"} of these changes would make ${b.figure}% lawful:</p><ul class="hyp">${items}</ul>
-        <p class="fine">Found by re-scoring ${e.searched.toLocaleString()} versions of the findings. Possibilities to ask about, not what happened.</p></div></div>`;
+      return `<div class="note bad explain">${ICON.flag}<div><p>${head} ${one ? "Any one" : "The smallest set"} of these changes would bring ${b.figure}% inside:</p><ul class="hyp">${items}</ul>
+        <p class="fine">Found by re-scoring ${e.searched.toLocaleString()} versions of the findings. Possibilities to ask about, not what happened. Onset and side are facts on the record, not grading choices; check them first.</p></div></div>`;
     }),
   ].join("");
   const dec = a.deciding.length
@@ -401,7 +401,13 @@ function whyPanel(a: Audit, x: LimbInput) {
   const merge = a.lowerMergeReadings
     ? `<div class="note warn">${ICON.info}<p>The rules never say how to merge leg mobility and stability. Combining formula: ${a.lowerMergeReadings.combine.lo}–${a.lowerMergeReadings.combine.hi}%. Simple addition: ${a.lowerMergeReadings.sum.lo}–${a.lowerMergeReadings.sum.hi}%. The range covers both. ${pdf(C.lowerMergeGap)}</p></div>`
     : "";
-  return figs + dec + merge;
+  let domNote = "";
+  if (x.limb === "upper" && x.dominantSide && x.onset === "acquired") {
+    const w = audit({ ...x, dominantSide: false });
+    if (w.range.lo !== a.range.lo || w.range.hi !== a.range.hi)
+      domNote = `<div class="note warn">${ICON.info}<p>The dominant-arm weightage is for "significant involvement" of that arm, which is the board's judgement. This range includes it. Without it: ${w.range.lo}–${w.range.hi}%. ${pdf(C.dominance)}</p></div>`;
+  }
+  return figs + dec + merge + domNote;
 }
 
 function workingPanel(a: Audit) {
@@ -432,11 +438,11 @@ function limbResult(x: LimbInput) {
   ];
   return `<div class="panel result">
     <div class="printhead">Show the Working · audit of arithmetic, not a certificate · ${esc(SOURCE.title)}</div>
-    <p class="eyebrow">Legal range for these findings</p>
+    <p class="eyebrow">Range under the 2026 rules</p>
     <p class="verdict ${v.cls}"><span class="big"><span data-count="${a.range.lo}">${a.range.lo}</span>–<span data-count="${a.range.hi}">${a.range.hi}</span></span><span class="pct">%</span></p>
     <span class="pill ${v.cls}">${v.pill}</span>
     ${gaugeHtml(a)}
-    ${top ? `<div class="insight">${ICON.flag}<p>One finding decides the 40% line: <b>${esc(top.label)}</b> moves the result between ${top.lo}% and ${top.hi}%.</p></div>` : `<p class="hint">Middle reading ${a.mid}%.</p>`}
+    ${top ? `<div class="insight">${ICON.flag}<p>One finding decides the 40% line. <b>${esc(top.label)}</b>: depending on it, the middle reading is anywhere from ${top.lo}% to ${top.hi}%.</p></div>` : `<p class="hint">Middle reading ${a.mid}%.</p>`}
     <div class="tabs" role="tablist" style="--i:${tabs.findIndex((t) => t[0] === state.tab)}">
       ${tabs.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${state.tab === id}">${label}</button>`).join("")}<span class="tab-ind" aria-hidden="true"></span>
     </div>
@@ -463,7 +469,7 @@ function compareResult() {
     <div class="insight">${ICON.flag}<p>The biggest single cause is <b>${esc(top.label.toLowerCase())}</b> (${sign(top.points)} points).</p></div>
     <h3>Where the ${Math.abs(c.gapWhole)} points come from</h3>
     <ul class="shares">${rows}</ul>
-    <details class="more"><summary>How the gap is split</summary><p class="fine">Each share is the finding's average effect over every order in which the changes could be made (Shapley values${c.exactShapley ? ", computed exactly" : ", estimated from 4,000 random orders"}). Shares add up to the gap, and overlaps from the combining formula are split fairly. Legal ranges: report 1 ${c.a.range.lo}–${c.a.range.hi}%, report 2 ${c.b.range.lo}–${c.b.range.hi}%.</p></details>
+    <details class="more"><summary>How the gap is split</summary><p class="fine">Each share is the finding's average effect over every order in which the changes could be made (Shapley values${c.exactShapley ? ", computed exactly" : ", estimated from 4,000 random orders"}). Shares add up to the gap, and overlaps from the combining formula are split fairly. The two big numbers are the middle readings of each report's findings, not the figures the boards wrote. Ranges under the rules: report 1 ${c.a.range.lo}–${c.a.range.hi}%, report 2 ${c.b.range.lo}–${c.b.range.hi}%.</p></details>
     <div class="actions noprint"><button class="btn primary" id="print">${ICON.print}Print</button><button class="btn" id="share">${ICON.link}Copy share link</button></div>
     <p class="hint" id="sharemsg"></p>
   </div>`;
@@ -520,18 +526,18 @@ function evidenceHtml() {
   const ai = b1
     ? `<div class="ev-card wide">
         <p class="eyebrow">Why not just ask an AI?</p>
-        <h3>How often a general AI model's answer landed inside the legal range</h3>
+        <h3>How often a general AI model's answer landed inside the range</h3>
         ${bar("Asked plainly", b1)}${bar("With the rules pasted in", b2)}
         <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? (sm.common.cases === b1.answers ? ` (all ${sm.common.cases})` : ` (the ${sm.common.cases} cases both prompts answered)`) : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. That's why the numbers here come from code. Raw answers are in <code>eval/results/</code>.</p>
       </div>`
     : `<div class="ev-card wide"><p class="eyebrow">Why not just ask an AI?</p><p class="hint">Baseline not run yet.</p></div>`;
   return `<section class="evidence" id="evidence">
     <div class="wrap">
-      <h2 class="sec-h">How we know it's right</h2>
+      <h2 class="sec-h">How we tested</h2>
       <div class="ev-grid">
         ${ai}
         <div class="ev-card"><span class="stat">2 bugs</span><p>found by a second calculator, written separately from the rules text, and then fixed. The two now agree or overlap on all 60 test cases.</p></div>
-        <div class="ev-card"><span class="stat">26 + 15</span><p>unit tests and browser checks run before every deploy, including the phone layout and share links.</p></div>
+        <div class="ev-card"><span class="stat">27 + 15</span><p>unit tests and browser checks run before every deploy, including the phone layout and share links.</p></div>
         <div class="ev-card"><span class="stat">pp. 187–193</span><p>Every step links to its page and clause in the Gazette of 18 Nov 2026.</p></div>
       </div>
       <details class="more"><summary>What testing changed</summary>
@@ -565,7 +571,7 @@ function shell() {
   <section class="hero"><div class="wrap">
     <p class="eyebrow">India · disability assessment rules of 18 Nov 2026</p>
     <h1>See the maths behind a disability percentage.</h1>
-    <p class="lede">40% decides reserved college seats and jobs. One student's arm was put at 60%, then at 32% by a second board (<a href="https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391" target="_blank" rel="noopener">LiveLaw</a>). Enter what the doctors recorded and see what the rules really allow.</p>
+    <p class="lede">40% decides reserved college seats and jobs. Boards disagree: one student's arm was certified at 60%, then put at 32% by a second board (<a href="https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391" target="_blank" rel="noopener">LiveLaw</a>). Enter what the doctors recorded and see the range the new rules give, step by step.</p>
   </div></section>
   <main id="tool" class="wrap">
     <div class="modes" id="modes"></div>
@@ -576,6 +582,14 @@ function shell() {
       <button class="link" data-sample="multi">Two conditions</button>
       <button class="link" data-kind="other">Vision, hearing, other</button>
     </div>
+    <details class="before noprint"><summary>${ICON.info}Before you start: where the findings come from</summary>
+      <ul>
+        <li>A UDID card or certificate shows only the final percentage. The findings (range of movement, muscle grades, activities) are on the board's assessment sheet.</li>
+        <li>You can ask the certifying medical authority for a copy of your own assessment sheet, or file an RTI application for it.</li>
+        <li>These rules apply to assessments from 18 Nov 2026. Older certificates were made under earlier guidelines, so the range here may not apply to them.</li>
+        <li>If you disagree with a certificate, the Rights of Persons with Disabilities Act 2016 (section 59) allows an appeal to the authority your state names, within its time limit. Talk to a lawyer or a disability rights group.</li>
+      </ul>
+    </details>
     <div class="work">
       <div class="formcol" id="form"></div>
       <aside class="rescol"><div id="result"></div></aside>
@@ -592,7 +606,7 @@ function shell() {
       <tr><td>Form A/B activity names</td><td>Not shown; numbered 1–10</td></tr>
       <tr><td>Vision, hearing, other sections</td><td>Not covered</td></tr></table>
     </details>
-    <p class="fine">Checks arithmetic only. Not medical or legal advice. Nothing you type is sent anywhere.</p>
+    <p class="fine">Checks arithmetic only, against our transcription of the 18 Nov 2026 rules. Not an official calculator, not evidence of error, not medical or legal advice. Nothing you type is sent anywhere.</p>
   </div></footer>
   <div id="mobilebar" class="noprint hidden"></div>`;
 }

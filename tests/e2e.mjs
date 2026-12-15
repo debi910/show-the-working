@@ -35,7 +35,7 @@ try {
   let v = await text(".verdict");
   check("arm sample legal range 37–48%", v.includes("37–48%"), v);
   let r = await text("#result");
-  check("60% flagged above the range", r.includes("60% can't come from these findings"), r.slice(0, 120));
+  check("60% flagged above the range", r.includes("60% is outside what these findings give"), r.slice(0, 120));
   check("32% explained by onset recorded as congenital", r.includes("Onset: acquired → congenital"), "");
   check("questions for the board are listed", r.includes("Questions to ask the board"), "");
   await p.screenshot({ path: "docs/screenshots/01-arm-range.png" });

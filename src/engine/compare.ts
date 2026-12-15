@@ -100,7 +100,8 @@ const norm = (v: unknown) => JSON.stringify(v ?? null, (_k, x) => (x === 0 || x 
 /** Middle reading, exact (the same value the audit's "middle reading" uses before rounding). */
 const mid = (x: LimbInput) => run(x, { pick: "mid", lowerMerge: "combine" }).exact;
 
-export function compareAssessments(a: LimbInput, b: LimbInput, samples = 4000): Comparison {
+// exactUpTo: largest number of differing findings solved exactly; above it, random orders are sampled.
+export function compareAssessments(a: LimbInput, b: LimbInput, samples = 4000, exactUpTo = 12): Comparison {
   if (a.limb !== b.limb) throw new Error("Both reports must be for the same kind of limb.");
   const diff = fields(a.limb).filter((f) => norm(f.get(a)) !== norm(f.get(b)));
   const n = diff.length;
@@ -115,7 +116,7 @@ export function compareAssessments(a: LimbInput, b: LimbInput, samples = 4000): 
   };
 
   const share = new Array<number>(n).fill(0);
-  const exact = n <= 12;
+  const exact = n <= exactUpTo;
   if (exact) {
     // Shapley: phi_i = sum over subsets S without i of |S|!(n-|S|-1)!/n! * (v(S+i) - v(S))
     const fact = [1];
@@ -132,7 +133,12 @@ export function compareAssessments(a: LimbInput, b: LimbInput, samples = 4000): 
     let seed = 20261118;
     const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
     for (let t = 0; t < samples; t++) {
-      const order = [...Array(n).keys()].sort(() => rnd() - 0.5);
+      // Fisher-Yates: every order equally likely (sorting with a random comparator is biased)
+      const order = [...Array(n).keys()];
+      for (let k = n - 1; k > 0; k--) {
+        const j = Math.floor(rnd() * (k + 1));
+        [order[k], order[j]] = [order[j]!, order[k]!];
+      }
       let mask = 0;
       for (const i of order) {
         const before = value(mask);

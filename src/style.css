@@ -332,3 +332,9 @@ table.mini td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); v
 .hyp li.more summary { cursor: pointer; font-size: 13px; color: var(--accent); padding: 4px 10px; list-style: none; }
 .hyp li.more summary::-webkit-details-marker { display: none; }
 .hyp li.more .hyp { margin-top: 6px; }
+
+.before { margin: 4px 0 20px; background: var(--surface); border: 1px solid var(--line, rgba(0,0,0,.08)); border-radius: 12px; padding: 10px 16px; font-size: 14px; }
+.before summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.before summary::-webkit-details-marker { display: none; }
+.before summary svg { width: 16px; height: 16px; flex: none; }
+.before ul { margin: 10px 0 4px; padding-left: 20px; display: grid; gap: 6px; color: var(--muted, #555); }

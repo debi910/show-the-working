@@ -365,3 +365,4 @@ table.mini td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); v
 @keyframes flash { 0% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .bm-dot { transition: none; } .field.flash { animation: none; } }
 @media print { .bodymap { display: none; } }
+.logo-img { width: 26px; height: 26px; display: block; }

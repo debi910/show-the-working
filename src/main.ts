@@ -566,7 +566,7 @@ const MODES: [Kind, string, string, string][] = [
 function shell() {
   app.innerHTML = `
   <header class="nav"><div class="wrap nav-in">
-    <a class="brand" href="./"><span class="logo" aria-hidden="true">%</span>Show the Working</a>
+    <a class="brand" href="./"><img class="logo-img" src="./favicon.svg" width="26" height="26" alt="" aria-hidden="true">Show the Working</a>
     <nav><a href="#tool">Tool</a><a href="#evidence">Evidence</a><a href="https://github.com/debi910/show-the-working" target="_blank" rel="noopener">GitHub</a></nav>
   </div></header>
   <section class="hero"><div class="wrap">

@@ -1,14 +1,17 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
-import { audit, combineMultiple, emptyLower, emptyUpper, type Audit, type LimbInput, type LowerInput, type Mrc, type RomFinding, type SensationFinding, type Step, type UpperInput } from "./engine/engine";
+import { audit, combineMultiple, emptyLower, emptyUpper, type Audit, type LimbInput, type LowerInput, type Mrc, type RomFinding, type SensationFinding, type UpperInput } from "./engine/engine";
 import { C, EXTRAS, LOWER_ROM_WEIGHT, SENSATION_DIGIT, SOURCE, UPPER_ROM_WEIGHT, type Cite } from "./engine/rules";
 import { explainFigure as explainRaw } from "./engine/explain";
-import { sampleArm, sampleLeg, sampleMultiple, sampleReportPair } from "./samples";
 import { compareAssessments } from "./engine/compare";
+import { sampleArm, sampleLeg, sampleMultiple, sampleReportPair } from "./samples";
 import summary from "../eval/results/summary.json";
 
 // AI explains, code computes: every number on this page comes from src/engine. Nothing here calls a model.
 
 type Kind = "upper" | "lower" | "multiple" | "compare" | "other";
+type Tab = "why" | "working" | "ask";
 const state = {
   kind: "upper" as Kind,
   upper: sampleArm(),
@@ -16,7 +19,9 @@ const state = {
   multiple: sampleMultiple().join(", "),
   board: "60, 32",
   cmp: { side: "a" as "a" | "b", a: sampleReportPair()[0] as LimbInput, b: sampleReportPair()[1] as LimbInput },
+  tab: "why" as Tab,
 };
+
 // Share link: the findings live after the "#", which browsers never send to the server.
 const encodeState = () => "#s=" + btoa(encodeURIComponent(JSON.stringify(state))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function loadFromLink() {
@@ -29,7 +34,7 @@ function loadFromLink() {
       return true;
     }
   } catch {
-    /* a broken link just opens the default sample */
+    /* a broken link just opens the default example */
   }
   return false;
 }
@@ -41,124 +46,181 @@ const cur = (): LimbInput => (state.kind === "compare" ? state.cmp[state.cmp.sid
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
-const pdf = (c: Cite) => `<a class="cite" href="${SOURCE.url}#page=${c.page}" target="_blank" rel="noopener" title="${esc(c.quote)}">p.${c.page} ${esc(c.clause)}</a>`;
+const pdf = (c: Cite) => `<a class="cite" href="${SOURCE.url}#page=${c.page}" target="_blank" rel="noopener" title="${esc(c.quote)}">p.${c.page}&nbsp;${esc(c.clause)}</a>`;
 const nums = (s: string) =>
   s
     .split(/[^0-9.]+/)
     .filter(Boolean)
     .map(Number)
     .filter((n) => Number.isFinite(n));
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- icons (24px line icons, drawn for this page) ----------
+
+const ico = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  arm: ico('<circle cx="7" cy="5" r="2"/><path d="M7 7v6.5a2 2 0 0 0 2 2h6"/><path d="M15 13.5l3 2-3 2"/><path d="M7 21v-4"/>'),
+  leg: ico('<circle cx="12" cy="4" r="2"/><path d="M12 6v7l-2 7.5"/><path d="M10 20.5h4"/><path d="M12 13l2.5 3"/>'),
+  compare: ico('<rect x="3.5" y="4" width="7" height="13" rx="1.5"/><rect x="13.5" y="7" width="7" height="13" rx="1.5"/><path d="M6 8h2M6 11h2M16 11h2M16 14h2"/>'),
+  combine: ico('<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'),
+  check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  flag: ico('<path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/>'),
+  print: ico('<path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>'),
+  link: ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  info: ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+};
 
 // ---------- form ----------
 
-function romRow(joint: string, f: RomFinding | undefined, w: number) {
-  const mode = !f ? "none" : "grade" in f ? f.grade : "measured";
-  const pct = f && "lossPct" in f ? f.lossPct : "";
-  const opts = ["none", "mild", "moderate", "severe", "measured"].map((o) => `<option value="${o}" ${o === mode ? "selected" : ""}>${o === "measured" ? "measured % loss" : o}</option>`).join("");
-  return `<tr><td>${joint} <span class="f">/${w}</span></td>
-    <td><select data-k="rom.${joint}">${opts}</select></td>
-    <td><input type="number" min="0" max="100" data-k="romPct.${joint}" value="${pct}" placeholder="%" ${mode === "measured" ? "" : "disabled"}></td>
-    </tr>`;
+const open = new Set<string>(["fig", "rom"]); // which form sections are expanded
+
+function section(id: string, title: string, sum: string, body: string, cite?: Cite) {
+  return `<details class="sec" data-sec="${id}" ${open.has(id) ? "open" : ""}>
+    <summary><span class="sec-title">${title}</span><span class="sec-sum" data-sum="${id}">${esc(sum)}</span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="sec-body">${body}${cite ? `<p class="src">Rule: ${pdf(cite)}</p>` : ""}</div>
+  </details>`;
+}
+
+function seg(key: string, opts: readonly string[], cur: string, labels: Record<string, string> = {}) {
+  return `<select data-k="${key}">${opts.map((o) => `<option value="${o}" ${o === cur ? "selected" : ""}>${labels[o] ?? o}</option>`).join("")}</select>`;
+}
+
+function romRows(joints: Record<string, number>, rom: Partial<Record<string, RomFinding>>) {
+  return Object.entries(joints)
+    .map(([j, w]) => {
+      const f = rom[j];
+      const mode = !f ? "none" : "grade" in f ? f.grade : "measured";
+      const pct = f && "lossPct" in f ? f.lossPct : "";
+      return `<div class="field"><label>${j}<span class="w">up to ${w}%</span></label>
+        <div class="pair">${seg(`rom.${j}`, ["none", "mild", "moderate", "severe", "measured"], mode, { measured: "measured %" })}
+        <input type="number" min="0" max="100" data-k="romPct.${j}" value="${pct}" placeholder="%" aria-label="${j} measured loss %" ${mode === "measured" ? "" : "hidden"}></div></div>`;
+    })
+    .join("");
 }
 
 function strengthRows(joints: string[], s: Partial<Record<string, Mrc[]>>) {
-  return joints.map((j) => `<tr><td>${j}</td><td colspan="2"><input type="text" data-k="mrc.${j}" value="${(s[j] ?? []).join(", ")}" placeholder="MRC grades, e.g. 3, 4"></td></tr>`).join("");
+  return joints.map((j) => `<div class="field"><label>${j}</label><input type="text" inputmode="numeric" data-k="mrc.${j}" value="${(s[j] ?? []).join(", ")}" placeholder="normal"></div>`).join("");
 }
 
 function acts(key: string, v: number[]) {
-  return `<div class="acts">${Array.from({ length: 10 }, (_, i) => `<input type="number" min="0" max="100" title="Activity ${i + 1}: % loss" placeholder="A${i + 1}" data-k="${key}.${i}" value="${v[i] ?? ""}">`).join("")}</div>`;
+  return `<div class="acts">${Array.from({ length: 10 }, (_, i) => `<label class="act"><span>${i + 1}</span><input type="number" min="0" max="100" step="25" aria-label="Activity ${i + 1}: % loss" placeholder="0" data-k="${key}.${i}" value="${v[i] || ""}"></label>`).join("")}</div>`;
 }
 
-function sel(key: string, opts: readonly string[], cur: string | undefined) {
-  return `<select data-k="${key}">${opts.map((o) => `<option ${o === (cur ?? "none") ? "selected" : ""}>${o}</option>`).join("")}</select>`;
-}
-
-function extrasBlock(x: LimbInput) {
+function extrasBody(x: LimbInput) {
   const e = x.extras;
-  return `<h3>Extras (capped at 10) ${pdf(x.limb === "upper" ? C.upperExtras : C.lowerExtras)}</h3>
-  <table class="form">
-    <tr><td>Deformity</td><td>${sel("ex.deformity", Object.keys(EXTRAS.deformity), e.deformity)}</td></tr>
-    <tr><td>Pain</td><td>${sel("ex.pain", Object.keys(EXTRAS.pain), e.pain)}</td></tr>
-    <tr><td>Sensation loss</td><td>${sel("ex.sensationLoss", ["none", "partial", "complete"], e.sensationLoss)}</td></tr>
-    <tr><td>Complications</td><td>${sel("ex.complications", Object.keys(EXTRAS.complications), e.complications)}</td></tr>
-    <tr><td>Shortening (inches)</td><td><input type="number" step="0.25" min="0" data-k="short" value="${x.shorteningInches || ""}"></td></tr>
-  </table>`;
+  return `<div class="field"><label>Deformity</label>${seg("ex.deformity", Object.keys(EXTRAS.deformity), e.deformity ?? "none", { nonFunctional: "non-functional" })}</div>
+    <div class="field"><label>Pain</label>${seg("ex.pain", Object.keys(EXTRAS.pain), e.pain ?? "none")}</div>
+    <div class="field"><label>Sensation loss</label>${seg("ex.sensationLoss", ["none", "partial", "complete"], e.sensationLoss ?? "none")}</div>
+    <div class="field"><label>Complications</label>${seg("ex.complications", Object.keys(EXTRAS.complications), e.complications ?? "none")}</div>
+    <div class="field"><label>Shortening<span class="w">inches</span></label><input type="number" step="0.25" min="0" data-k="short" value="${x.shorteningInches || ""}" placeholder="0"></div>`;
 }
 
-function sensRow(d: string, f: SensationFinding | undefined) {
-  const mode = !f ? "intact" : typeof f === "string" ? f : "measured";
-  const pct = f && typeof f === "object" ? f.lossPct : "";
-  return `<tr><td>${d}</td><td>${sel(`sens.${d}`, ["intact", "partial", "complete", "measured"], mode)}</td>
-    <td><input type="number" min="0" max="100" data-k="sensPct.${d}" value="${pct}" placeholder="%" ${mode === "measured" ? "" : "disabled"}></td></tr>`;
-}
-
-function upperForm(x: UpperInput) {
+function handBody(x: UpperInput) {
   const p = x.prehension;
-  const cb = (k: keyof typeof p, label: string) => `<label><input type="checkbox" data-k="pre.${k}" ${p[k] ? "checked" : ""}> ${label}</label>`;
-  return `
-  <h3>Arm: range of movement ${pdf(C.armRom)}</h3>
-  <table class="form">${Object.entries(UPPER_ROM_WEIGHT).map(([j, w]) => romRow(j, x.rom[j as keyof typeof UPPER_ROM_WEIGHT], w)).join("")}</table>
-  <h3>Arm: muscle strength ${pdf(C.armStrength)}</h3>
-  <table class="form">${strengthRows(Object.keys(UPPER_ROM_WEIGHT), x.strength)}</table>
-  <h3>Arm: coordination, % loss per activity (Form A) ${pdf(C.armCoord)}</h3>
-  ${acts("coord", x.coordination)}
-  <p class="hint">Ten activities of Appendix II Form A, 9% each. Leave blank for no loss.</p>
-  <h3>Hand: prehension ${pdf(C.prehension)}</h3>
-  <div class="row"><label>Fingers that cannot oppose <input style="width:60px" type="number" min="0" max="4" data-k="pre.oppositionFingersLost" value="${p.oppositionFingersLost}"></label></div>
-  <div class="row">${cb("lateralPinchLost", "lateral pinch lost")} ${cb("hookLost", "hook grip lost")}</div>
-  <div class="row">${cb("cylindricalLargeLost", "cylindrical large")} ${cb("cylindricalSmallLost", "cylindrical small")}</div>
-  <div class="row">${cb("sphericalLargeLost", "spherical large")} ${cb("sphericalSmallLost", "spherical small")}</div>
-  <h3>Hand: sensation ${pdf(C.handSensation)}</h3>
-  <table class="form">${Object.keys(SENSATION_DIGIT).map((d) => sensRow(d, x.handSensation[d as keyof typeof SENSATION_DIGIT])).join("")}</table>
-  <h3>Hand: strength ${pdf(C.handStrength)}</h3>
-  <table class="form">
-    <tr><td>Grip strength loss %</td><td><input type="number" min="0" max="100" data-k="grip" value="${x.gripLossPct || ""}"></td></tr>
-    <tr><td>Pinch strength loss %</td><td><input type="number" min="0" max="100" data-k="pinch" value="${x.pinchLossPct || ""}"></td></tr>
-  </table>
-  <h3>Dominance ${pdf(C.dominance)}</h3>
-  <div class="row"><label><input type="checkbox" data-k="dominant" ${x.dominantSide ? "checked" : ""}> dominant arm</label>
-    <label>onset ${sel("onset", ["acquired", "congenital"], x.onset)}</label></div>
-  <div class="row"><label><input type="checkbox" data-k="lesser" ${x.onlyLesserFingers ? "checked" : ""}> only middle, ring or little finger involved</label></div>
-  ${extrasBlock(x)}`;
+  const chip = (k: keyof typeof p, label: string) => `<label class="chip"><input type="checkbox" data-k="pre.${k}" ${p[k] ? "checked" : ""}><span>${label}</span></label>`;
+  const sens = Object.keys(SENSATION_DIGIT)
+    .map((d) => {
+      const f = x.handSensation[d as keyof typeof SENSATION_DIGIT];
+      const mode = !f ? "intact" : typeof f === "string" ? f : "measured";
+      const pct = f && typeof f === "object" ? f.lossPct : "";
+      return `<div class="field"><label>${d}</label><div class="pair">${seg(`sens.${d}`, ["intact", "partial", "complete", "measured"], mode, { measured: "measured %" })}
+        <input type="number" min="0" max="100" data-k="sensPct.${d}" value="${pct}" placeholder="%" aria-label="${d} sensation loss %" ${mode === "measured" ? "" : "hidden"}></div></div>`;
+    })
+    .join("");
+  return `<p class="sub-h">Grips lost ${pdf(C.prehension)}</p>
+    <div class="field"><label>Fingers that cannot oppose</label><input type="number" min="0" max="4" data-k="pre.oppositionFingersLost" value="${p.oppositionFingersLost || ""}" placeholder="0"></div>
+    <div class="chips">${chip("lateralPinchLost", "Lateral pinch")}${chip("hookLost", "Hook")}${chip("cylindricalLargeLost", "Cylinder, large")}${chip("cylindricalSmallLost", "Cylinder, small")}${chip("sphericalLargeLost", "Sphere, large")}${chip("sphericalSmallLost", "Sphere, small")}</div>
+    <p class="sub-h">Feeling in each finger ${pdf(C.handSensation)}</p>${sens}
+    <p class="sub-h">Strength ${pdf(C.handStrength)}</p>
+    <div class="field"><label>Grip loss<span class="w">%</span></label><input type="number" min="0" max="100" data-k="grip" value="${x.gripLossPct || ""}" placeholder="0"></div>
+    <div class="field"><label>Pinch loss<span class="w">%</span></label><input type="number" min="0" max="100" data-k="pinch" value="${x.pinchLossPct || ""}" placeholder="0"></div>`;
 }
 
-function lowerForm(x: LowerInput) {
-  return `
-  <h3>Mobility: range of movement ${pdf(C.lowerRom)}</h3>
-  <table class="form">${Object.entries(LOWER_ROM_WEIGHT).map(([j, w]) => romRow(j, x.rom[j as keyof typeof LOWER_ROM_WEIGHT], w)).join("")}</table>
-  <h3>Mobility: muscle strength ${pdf(C.lowerStrength)}</h3>
-  <table class="form">${strengthRows(Object.keys(LOWER_ROM_WEIGHT), x.strength)}</table>
-  <h3>Stability, % loss per activity (Form B) ${pdf(C.stability)}</h3>
-  ${acts("stab", x.stability)}
-  <p class="hint">Ten activities of Appendix II Form B, 9% each. Leave blank for no loss.</p>
-  ${extrasBlock(x)}`;
+function sums(x: LimbInput): Record<string, string> {
+  const romS = Object.entries(x.rom)
+    .map(([j, f]) => `${j} ${f && "grade" in f ? f.grade : `${(f as { lossPct: number }).lossPct}%`}`)
+    .join(" · ");
+  const strS = Object.entries(x.strength)
+    .filter(([, g]) => g && g.length)
+    .map(([j, g]) => `${j} ${g!.join(",")}`)
+    .join(" · ");
+  const actsV = (x.limb === "upper" ? x.coordination : x.stability).filter((n) => n > 0).length;
+  const ex = Object.values(x.extras).filter((v) => v && v !== "none").length + (x.shorteningInches ? 1 : 0);
+  const s: Record<string, string> = {
+    fig: nums(state.board).length ? nums(state.board).map((n) => `${n}%`).join(", ") : "none",
+    rom: romS || "no loss",
+    str: strS ? `MRC ${strS}` : "normal",
+    acts: actsV ? `${actsV} of 10 with loss` : "no loss",
+    ex: ex ? `${ex} recorded` : "none",
+  };
+  if (x.limb === "upper") {
+    const p = x.prehension;
+    const grips = Object.entries(p).filter(([k, v]) => k !== "oppositionFingersLost" && v).length + (p.oppositionFingersLost ? 1 : 0);
+    const sens = Object.keys(x.handSensation).length;
+    const parts = [grips ? `${grips} grip finding${grips > 1 ? "s" : ""}` : "", sens ? `${sens} finger${sens > 1 ? "s" : ""} with sensation loss` : "", x.gripLossPct ? `grip −${x.gripLossPct}%` : "", x.pinchLossPct ? `pinch −${x.pinchLossPct}%` : ""].filter(Boolean);
+    s.hand = parts.join(" · ") || "normal";
+    s.dom = `${x.dominantSide ? "dominant" : "non-dominant"} · ${x.onset}`;
+  }
+  return s;
+}
+
+function limbForm(x: LimbInput, withFigures: boolean) {
+  const s = sums(x);
+  const fig = withFigures
+    ? section("fig", "Figure you were given", s.fig!, `<div class="field wide"><label>Certificate or board %<span class="w">optional, e.g. 60, 32</span></label><input type="text" inputmode="numeric" data-k="board" value="${esc(state.board)}" placeholder="e.g. 60, 32"></div><p class="hint">We check whether these figures can come from the findings below.</p>`)
+    : "";
+  if (x.limb === "lower")
+    return (
+      fig +
+      section("rom", "Range of movement", s.rom!, romRows(LOWER_ROM_WEIGHT, x.rom as Partial<Record<string, RomFinding>>), C.lowerRom) +
+      section("str", "Muscle strength", s.str!, `<p class="hint">MRC grade 0–5 for each muscle group, comma separated. Blank means normal.</p>${strengthRows(Object.keys(LOWER_ROM_WEIGHT), x.strength)}`, C.lowerStrength) +
+      section("acts", "Stability activities", s.acts!, `<p class="hint">% loss in each of the ten Form B activities (9% each).</p>${acts("stab", x.stability)}`, C.stability) +
+      section("ex", "Extras and shortening", s.ex!, extrasBody(x), C.lowerExtras)
+    );
+  return (
+    fig +
+    section("rom", "Range of movement", s.rom!, romRows(UPPER_ROM_WEIGHT, x.rom as Partial<Record<string, RomFinding>>), C.armRom) +
+    section("str", "Muscle strength", s.str!, `<p class="hint">MRC grade 0–5 for each muscle group, comma separated. Blank means normal.</p>${strengthRows(Object.keys(UPPER_ROM_WEIGHT), x.strength)}`, C.armStrength) +
+    section("acts", "Coordination activities", s.acts!, `<p class="hint">% loss in each of the ten Form A activities (9% each).</p>${acts("coord", x.coordination)}`, C.armCoord) +
+    section("hand", "Hand", s.hand!, handBody(x)) +
+    section(
+      "dom",
+      "Dominant arm and onset",
+      s.dom!,
+      `<label class="switch"><input type="checkbox" data-k="dominant" ${x.dominantSide ? "checked" : ""}><span>This is the dominant arm</span></label>
+       <div class="field"><label>Onset</label>${seg("onset", ["acquired", "congenital"], x.onset)}</div>
+       <label class="switch"><input type="checkbox" data-k="lesser" ${x.onlyLesserFingers ? "checked" : ""}><span>Only the middle, ring or little finger</span></label>`,
+      C.dominance,
+    ) +
+    section("ex", "Extras and shortening", s.ex!, extrasBody(x), C.upperExtras)
+  );
 }
 
 function formHtml() {
-  const kinds: [Kind, string][] = [
-    ["upper", "Upper limb"],
-    ["lower", "Lower limb"],
-    ["multiple", "Multiple disabilities"],
-    ["compare", "Compare two reports"],
-    ["other", "Vision, hearing, other"],
-  ];
-  const head = `<div class="kinds">${kinds.map(([k, l]) => `<button data-kind="${k}" class="${state.kind === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   let body = "";
-  if (state.kind === "upper") body = upperForm(state.upper);
-  else if (state.kind === "lower") body = lowerForm(state.lower);
-  else if (state.kind === "multiple")
-    body = `<h3>Each disability's percentage</h3><input type="text" data-k="multi" value="${esc(state.multiple)}" placeholder="e.g. 40, 30">
-      <p class="hint">Conditions under 25% are not counted. Combined with a + b(100 − a)/100.</p>`;
-  else if (state.kind === "compare") {
+  let title = "What the doctors recorded";
+  if (state.kind === "upper" || state.kind === "lower") body = limbForm(cur(), true);
+  else if (state.kind === "multiple") {
+    title = "Each condition's percentage";
+    body = `<div class="field wide"><label>Percentages<span class="w">comma separated</span></label><input type="text" inputmode="numeric" data-k="multi" value="${esc(state.multiple)}" placeholder="e.g. 40, 30"></div>
+      <p class="hint">Conditions under 25% are not counted. The rest are combined so that the total never passes 100%.</p>`;
+  } else if (state.kind === "compare") {
     const c = state.cmp;
-    const limb = c.a.limb;
-    body = `<p class="hint">Enter what each board recorded for the same limb. The result splits the difference between the two percentages across the findings that changed.</p>
-      <div class="kinds"><button data-cmplimb="upper" class="${limb === "upper" ? "on" : ""}">Arm</button><button data-cmplimb="lower" class="${limb === "lower" ? "on" : ""}">Leg</button></div>
-      <div class="kinds tabs"><button data-side="a" class="${c.side === "a" ? "on" : ""}">Report 1 (first board)</button><button data-side="b" class="${c.side === "b" ? "on" : ""}">Report 2 (later board)</button></div>
-      ${limb === "upper" ? upperForm(c[c.side] as UpperInput) : lowerForm(c[c.side] as LowerInput)}`;
-  } else body = `<p class="hint">Not covered.</p>`;
-  const board = state.kind === "upper" || state.kind === "lower" ? `<h3>Figures you were given (optional)</h3><input type="text" data-k="board" value="${esc(state.board)}" placeholder="e.g. 60, 32"><p class="hint">Certificate or board figures to check against the legal range.</p>` : "";
-  return `<div class="card"><h2>Findings</h2>${head}${body}${board}</div>`;
+    title = "Two reports of the same limb";
+    body = `<div class="segment" role="tablist">
+        <button data-side="a" role="tab" aria-selected="${c.side === "a"}">Report 1<small>first board</small></button>
+        <button data-side="b" role="tab" aria-selected="${c.side === "b"}">Report 2<small>later board</small></button>
+      </div>
+      <div class="limbswitch">Limb: <button data-cmplimb="upper" class="link ${c.a.limb === "upper" ? "on" : ""}">Arm</button> / <button data-cmplimb="lower" class="link ${c.a.limb === "lower" ? "on" : ""}">Leg</button></div>
+      ${limbForm(c[c.side], false)}`;
+  } else {
+    title = "Not covered";
+    body = `<p class="hint">Vision, hearing, intellectual, mental illness and the other sections use different methods. This tool covers arms and legs only.</p>`;
+  }
+  return `<div class="panel form">
+    <div class="panel-head"><h2>${title}</h2>${state.kind === "other" ? "" : `<button class="link" data-sample="clear">Start blank</button>`}</div>
+    ${body}
+  </div>`;
 }
 
 // ---------- read form back into state ----------
@@ -179,7 +241,7 @@ function readField(el: HTMLInputElement | HTMLSelectElement) {
       if (v === "none") delete rom[b!];
       else if (v === "measured") rom[b!] = { lossPct: 0 };
       else rom[b!] = { grade: v as "mild" };
-      return true; // needs form re-render to enable the % box
+      return true; // re-render to show or hide the % box
     case "romPct":
       rom[b!] = { lossPct: Math.min(100, num) };
       return;
@@ -237,31 +299,7 @@ function readField(el: HTMLInputElement | HTMLSelectElement) {
   }
 }
 
-// ---------- result ----------
-
-function barHtml(a: Audit, board: number[]) {
-  const max = Math.max(100, ...board);
-  const x = (v: number) => `${(Math.min(v, max) / max) * 100}%`;
-  const ticks = [0, 20, 40, 60, 80, 100].map((t) => `<span class="tick" style="left:${x(t)}">${t}</span>`).join("");
-  const marks = (a.boardCheck ?? []).map((b) => `<span class="board ${b.verdict === "inside" ? "" : "out"}" style="left:${x(b.figure)}" title="Figure given: ${b.figure}% (${b.verdict} the legal range)">${b.figure}</span>`).join("");
-  return `<div class="bar" role="img" aria-label="Legal range ${a.range.lo} to ${a.range.hi} percent; 40 percent benchmark line">
-    <div class="track"></div>
-    <div class="band" style="left:${x(a.range.lo)};width:calc(${x(a.range.hi)} - ${x(a.range.lo)})"></div>
-    <div class="mid" style="left:${x(a.mid)}" title="Middle reading ${a.mid}%"></div>
-    <div class="cliff" style="left:${x(40)}"><span>40% benchmark</span></div>
-    ${marks}${ticks}</div>`;
-}
-
-function verdictHtml(a: Audit) {
-  const txt =
-    a.benchmark === "always"
-      ? "At or above 40% under every reading the rules allow."
-      : a.benchmark === "never"
-        ? "Below 40% under every reading the rules allow."
-        : "The 40% benchmark depends on how the assessor reads the rules.";
-  return `<p class="verdict ${a.benchmark}">Legal range <span class="num">${a.range.lo}–${a.range.hi}%</span></p>
-    <p class="sub">${txt} Middle reading <b>${a.mid}%</b> (exact ${fmt(a.midExact)}). Low end ${fmt(a.loExact)}, high end ${fmt(a.hiExact)}; whole numbers per ${pdf(C.wholeNumber)}, which does not say round or truncate, so the range uses the wider of the two.</p>`;
-}
+// ---------- explanations ----------
 
 const explainCache = new Map<string, ReturnType<typeof explainRaw>>();
 function explainFigure(x: LimbInput, f: number) {
@@ -273,29 +311,8 @@ function explainFigure(x: LimbInput, f: number) {
   return explainCache.get(k)!;
 }
 
-function boardHtml(a: Audit, x: LimbInput) {
-  if (!a.boardCheck?.length) return "";
-  return a.boardCheck
-    .map((b) => {
-      if (b.verdict === "inside") return `<ul class="deciding"><li><span class="nums">${b.figure}%</span> is inside the legal range for these findings.</li></ul>`;
-      const e = explainFigure(x, b.figure);
-      const head = `<p class="explain-head"><span class="nums">${b.figure}%</span> is ${b.verdict} the legal range (${a.range.lo}–${a.range.hi}%). It cannot come from these findings.</p>`;
-      if (e.status !== "explained")
-        return `<div class="explain">${head}<p class="hint">No combination of up to three changed findings makes ${b.figure}% lawful (searched ${e.searched.toLocaleString()} versions of the findings). The gap is too large to be a grading choice.</p></div>`;
-      const items = e.hypotheses
-        .map((h) => `<li><span class="nums">${h.range.lo}–${h.range.hi}%</span> if ${h.edits.map((d) => `<b>${esc(d.label)}</b>`).join(" and ")}</li>`)
-        .join("");
-      const one = e.hypotheses[0]!.edits.length === 1 && e.hypotheses.every((h) => h.edits.length === 1);
-      return `<div class="explain">${head}
-        <h3>What would make ${b.figure}% lawful</h3>
-        <p class="hint">${one ? "Any one" : "The smallest set"} of these changes to the findings would put ${b.figure}% inside the legal range. We searched ${e.searched.toLocaleString()} versions of the findings and re-scored each with the same rules. These are possibilities to ask about, not what happened.</p>
-        <ul class="deciding">${items}</ul></div>`;
-    })
-    .join("");
-}
-
 const QUESTION: [RegExp, (x: LimbInput) => string, (x: LimbInput) => Cite][] = [
-  [/^rom\.(\w+)/, () => "What grade (mild, moderate or severe) or measured loss of movement was recorded for each joint, and how was it measured?", (x) => (x.limb === "upper" ? C.armRom : C.lowerRom)],
+  [/^rom\./, () => "What grade (mild, moderate or severe) or measured loss of movement was recorded for each joint, and how was it measured?", (x) => (x.limb === "upper" ? C.armRom : C.lowerRom)],
   [/^mrc\./, () => "What MRC grades were recorded for the muscle groups around each joint?", (x) => (x.limb === "upper" ? C.armStrength : C.lowerStrength)],
   [/^coordination/, () => "What percentage loss was recorded for each of the ten Form A activities?", () => C.armCoord],
   [/^stability/, () => "What percentage loss was recorded for each of the ten Form B activities?", () => C.stability],
@@ -308,11 +325,11 @@ const QUESTION: [RegExp, (x: LimbInput) => string, (x: LimbInput) => Cite][] = [
   [/^short/, () => "What limb shortening was measured, and how was a part-inch counted?", (x) => (x.limb === "upper" ? C.upperShortening : C.lowerExtras)],
 ];
 
-function questionsHtml(a: Audit, x: LimbInput) {
+function questions(a: Audit, x: LimbInput) {
   const out = (a.boardCheck ?? []).filter((b) => b.verdict !== "inside");
-  if (!out.length) return "";
   const fields = new Set<string>();
   for (const b of out) for (const h of explainFigure(x, b.figure).hypotheses) for (const d of h.edits) fields.add(d.field);
+  for (const d of a.deciding.slice(0, 3)) fields.add(d.id === "onset" ? "onset" : d.id.startsWith("rom.") ? "rom." : d.id.startsWith("sens.") ? "sens." : d.id.startsWith("extras") ? "ex." : d.id);
   const qs: string[] = [];
   const seen = new Set<string>();
   for (const f of fields)
@@ -327,209 +344,359 @@ function questionsHtml(a: Audit, x: LimbInput) {
       }
   qs.push(`<li>The rules require a whole number but do not say whether to round or truncate. Which was used? ${pdf(C.wholeNumber)}</li>`);
   if (x.limb === "lower") qs.push(`<li>The rules do not say how mobility and stability are merged for the leg. Which method was used? ${pdf(C.lowerMergeGap)}</li>`);
-  qs.push(`<li>Please share the complete working sheet (each component, its value and the formula) behind the ${out.map((b) => b.figure + "%").join(" and ")} figure${out.length > 1 ? "s" : ""}.</li>`);
-  return `<div class="questions"><h3>Questions to ask the board</h3>
-    <p class="hint">Polite, specific requests for the working, built from the search above. They ask what was recorded; they do not claim anyone made a mistake.</p>
-    <ol>${qs.join("")}</ol></div>`;
+  qs.push(`<li>Please share the complete working sheet (each component, its value and the formula)${out.length ? ` behind the ${out.map((b) => b.figure + "%").join(" and ")} figure${out.length > 1 ? "s" : ""}` : ""}.</li>`);
+  return `<h3>Questions to ask the board</h3>
+    <p class="hint">Specific, polite requests for the working. They ask what was recorded; they don't claim anyone made a mistake.</p>
+    <ol class="qs">${qs.join("")}</ol>
+    <div class="actions noprint"><button class="btn primary" id="print">${ICON.print}Print the working</button><button class="btn" id="share">${ICON.link}Copy share link</button></div>
+    <p class="hint" id="sharemsg">The link holds these findings after the "#", which is never sent to any server.</p>`;
 }
 
-function decidingHtml(a: Audit) {
-  if (!a.deciding.length) return `<p class="hint">No finding is open to reading: the rules fix every step for these inputs.</p>`;
-  return `<ul class="deciding">${a.deciding
-    .map(
-      (d) =>
-        `<li class="${d.crosses40 ? "cross" : ""}"><span class="nums">${d.lo}–${d.hi}%</span> ${esc(d.label)} ${pdf(d.cite)}${d.crosses40 ? " <b>· crosses 40%</b>" : ""}</li>`,
-    )
-    .join("")}</ul>
-    <p class="hint">Each line moves one finding from its lowest to highest allowed reading, holding everything else at the middle.</p>`;
+// ---------- result: one limb ----------
+
+const VERDICT = {
+  always: { pill: "Above 40% under every reading", cls: "ok" },
+  never: { pill: "Below 40% under every reading", cls: "bad" },
+  depends: { pill: "Could fall either side of 40%", cls: "warn" },
+} as const;
+
+function gaugeHtml(a: Audit) {
+  const p = (v: number) => Math.max(0, Math.min(v, 100));
+  const marks = (a.boardCheck ?? [])
+    .map((b) => `<span class="g-mark ${b.verdict === "inside" ? "in" : "out"}" style="--x:${p(b.figure)}%" title="Figure given: ${b.figure}%">${b.figure}</span>`)
+    .join("");
+  return `<div class="gauge" role="img" aria-label="Legal range ${a.range.lo} to ${a.range.hi} percent, 40 percent line">
+    <div class="g-track"></div>
+    <div class="g-band" style="--l:${p(a.range.lo)}%;--w:${Math.max(0.6, p(a.range.hi) - p(a.range.lo))}%"></div>
+    <div class="g-mid" style="--x:${p(a.mid)}%" title="Middle reading ${a.mid}%"></div>
+    <div class="g-line" style="--x:40%"><span>40%</span></div>
+    ${marks}
+    <div class="g-ticks"><span>0</span><span>50</span><span>100</span></div>
+  </div>`;
 }
 
-function sheetHtml(a: Audit) {
-  const byId = (steps: Step[]) => new Map(steps.map((s) => [s.id, s]));
-  const lo = byId(a.steps.lo);
-  const hi = byId(a.steps.hi);
+function whyPanel(a: Audit, x: LimbInput) {
+  const outs = (a.boardCheck ?? []).filter((b) => b.verdict !== "inside");
+  const ins = (a.boardCheck ?? []).filter((b) => b.verdict === "inside");
+  const figs = [
+    ...ins.map((b) => `<div class="note ok">${ICON.check}<p><b>${b.figure}%</b> is possible from these findings.</p></div>`),
+    ...outs.map((b) => {
+      const e = explainFigure(x, b.figure);
+      const head = `<b>${b.figure}%</b> can't come from these findings.`;
+      if (e.status !== "explained") return `<div class="note bad explain">${ICON.flag}<div><p>${head} No change of up to three findings makes it lawful (${e.searched.toLocaleString()} versions checked).</p></div></div>`;
+      const li = (h: (typeof e.hypotheses)[number]) => `<li><span class="num">${h.range.lo}–${h.range.hi}%</span><span>if ${h.edits.map((d) => `<b>${esc(d.label)}</b>`).join(" and ")}</span></li>`;
+      const rest = e.hypotheses.slice(3);
+      const items = e.hypotheses.slice(0, 3).map(li).join("") + (rest.length ? `<li class="more"><details><summary>${rest.length} more</summary><ul class="hyp">${rest.map(li).join("")}</ul></details></li>` : "");
+      const one = e.hypotheses.every((h) => h.edits.length === 1);
+      return `<div class="note bad explain">${ICON.flag}<div><p>${head} ${one ? "Any one" : "The smallest set"} of these changes would make ${b.figure}% lawful:</p><ul class="hyp">${items}</ul>
+        <p class="fine">Found by re-scoring ${e.searched.toLocaleString()} versions of the findings. Possibilities to ask about, not what happened.</p></div></div>`;
+    }),
+  ].join("");
+  const dec = a.deciding.length
+    ? `<h3>What moves the number</h3><ul class="moves">${a.deciding
+        .slice(0, 4)
+        .map((d) => `<li class="${d.crosses40 ? "cross" : ""}"><span class="lbl">${esc(d.label)}</span><span class="rng"><span class="num">${d.lo}–${d.hi}%</span>${d.crosses40 ? `<span class="tag">crosses 40%</span>` : ""}</span></li>`)
+        .join("")}</ul><p class="fine">Each line moves one finding across the readings the rules allow, holding the rest in the middle.</p>`
+    : `<p class="hint">Every step is fixed by the rules for these findings.</p>`;
+  const merge = a.lowerMergeReadings
+    ? `<div class="note warn">${ICON.info}<p>The rules never say how to merge leg mobility and stability. Combining formula: ${a.lowerMergeReadings.combine.lo}–${a.lowerMergeReadings.combine.hi}%. Simple addition: ${a.lowerMergeReadings.sum.lo}–${a.lowerMergeReadings.sum.hi}%. The range covers both. ${pdf(C.lowerMergeGap)}</p></div>`
+    : "";
+  return figs + dec + merge;
+}
+
+function workingPanel(a: Audit) {
+  const lo = new Map(a.steps.lo.map((s) => [s.id, s]));
+  const hi = new Map(a.steps.hi.map((s) => [s.id, s]));
   const rows = a.steps.mid
     .map((s, i) => {
       const l = lo.get(s.id)?.value ?? s.value;
       const h = hi.get(s.id)?.value ?? s.value;
-      const disc = Math.abs(h - l) > 1e-9;
+      const room = Math.abs(h - l) > 1e-9;
       const last = i === a.steps.mid.length - 1;
-      return `<tr class="${last ? "total" : ""}"><td>${esc(s.label)}<div class="f">${esc(s.formula)}</div></td>
-        <td class="n ${disc ? "disc" : ""}">${fmt(l)}</td><td class="n">${fmt(s.value)}</td><td class="n ${disc ? "disc" : ""}">${fmt(h)}</td><td>${pdf(s.cite)}</td></tr>`;
+      return `<tr class="${last ? "total" : ""} ${room ? "room" : ""}"><td>${esc(s.label)}<div class="fine mono">${esc(s.formula)}</div></td>
+        <td class="n">${room ? `${fmt(l)}<span class="dash">–</span>${fmt(h)}` : fmt(s.value)}</td><td class="c">${pdf(s.cite)}</td></tr>`;
     })
     .join("");
-  return `<table class="sheet"><thead><tr><th>Step</th><th>Low</th><th>Mid</th><th>High</th><th>Rule</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="hint"><span class="disc">Amber</span> numbers are where the rules leave room (a grade band, a partial value, or a gap). The formula line shows the middle reading.</p>`;
+  return `<table class="sheet"><thead><tr><th>Step</th><th class="n">Points</th><th class="c">Rule</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="fine"><span class="swatch"></span>Highlighted rows are where the rules leave room (a grade band, a part value, or a gap). Results must be whole numbers ${pdf(C.wholeNumber)}, but the rules don't say round or truncate, so the range allows both.</p>`;
 }
 
-type Overall = { answers: number; inRange: number; inRangePct: number; wrongSideOf40: number; benchmarkDecidableAnswers: number; meanPointsOutside: number; gaveARange: number; unparseable: number };
-type Summary = { results?: Record<string, { model: string; baseline: string; overall: Overall }>; common?: { cases: number; results: Record<string, Overall> } };
-function aiTable(rows: [string, string, Overall][]) {
-  return `<table><thead><tr><th>Prompt</th><th>Answers</th><th>Inside legal range</th><th>Wrong side of 40%</th><th>Points outside (mean)</th><th>Gave a range</th></tr></thead><tbody>${rows
-    .map(
-      ([, b, o]) =>
-        `<tr><td>${b === "B1" ? "Plain question" : "Rules pasted in"}</td><td class="n">${o.answers}</td><td class="n">${o.inRange} (${o.inRangePct}%)</td><td class="n">${o.wrongSideOf40}/${o.benchmarkDecidableAnswers}</td><td class="n">${o.meanPointsOutside}</td><td class="n">${o.gaveARange}</td></tr>`,
-    )
-    .join("")}</tbody></table>`;
-}
-function aiHtml() {
-  const sm = summary as Summary;
-  const res = sm.results ?? {};
-  const keys = Object.keys(res);
-  if (!keys.length)
-    return `<div class="card ai noprint"><h2>Why not just ask an AI?</h2><p class="pending">Pending: the language-model baseline on the 60 test cases has not been run yet. No numbers are shown until it is.</p></div>`;
-  const model = res[keys[0]!]!.model;
-  const uneven = keys.some((k) => res[k]!.overall.answers !== sm.common?.cases);
-  const fair = uneven && sm.common ? aiTable(keys.map((k) => [k, res[k]!.baseline, sm.common!.results[k]!])) : "";
-  const all = aiTable(keys.map((k) => [k, res[k]!.baseline, res[k]!.overall]));
-  return `<div class="card ai noprint"><h2>Why not just ask an AI?</h2>
-    <p class="sub">We asked <b>${esc(model)}</b> (via Groq, temperature 0) to compute the same made-up test cases, once as a plain question and once with the Gazette rules pasted into the prompt. An answer counts as right if it falls inside this page's legal range.</p>
-    ${fair ? `<h3>Same ${sm.common!.cases} cases for both prompts</h3>${fair}<h3>All answers so far</h3>` : ""}${all}
-    <p class="hint">${uneven ? "The rules-pasted run stopped early at the free tier's rate limit, so compare the first table. " : ""}"Wrong side of 40%" counts only cases where the legal range sits wholly on one side of the line. One run per case. Raw answers: <code>eval/results/baseline_raw.jsonl</code>.</p></div>`;
+function limbResult(x: LimbInput) {
+  const a = audit(x, nums(state.board));
+  const v = VERDICT[a.benchmark];
+  const top = a.deciding.find((d) => d.crosses40);
+  const tabs: [Tab, string, string][] = [
+    ["why", "Why", whyPanel(a, x)],
+    ["working", "The working", workingPanel(a)],
+    ["ask", "Ask the board", questions(a, x)],
+  ];
+  return `<div class="panel result">
+    <div class="printhead">Show the Working · audit of arithmetic, not a certificate · ${esc(SOURCE.title)}</div>
+    <p class="eyebrow">Legal range for these findings</p>
+    <p class="verdict ${v.cls}"><span class="big"><span data-count="${a.range.lo}">${a.range.lo}</span>–<span data-count="${a.range.hi}">${a.range.hi}</span></span><span class="pct">%</span></p>
+    <span class="pill ${v.cls}">${v.pill}</span>
+    ${gaugeHtml(a)}
+    ${top ? `<div class="insight">${ICON.flag}<p>One finding decides the 40% line: <b>${esc(top.label)}</b> moves the result between ${top.lo}% and ${top.hi}%.</p></div>` : `<p class="hint">Middle reading ${a.mid}%.</p>`}
+    <div class="tabs" role="tablist" style="--i:${tabs.findIndex((t) => t[0] === state.tab)}">
+      ${tabs.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${state.tab === id}">${label}</button>`).join("")}<span class="tab-ind" aria-hidden="true"></span>
+    </div>
+    ${tabs.map(([id, , html]) => `<div class="tabpanel" data-panel="${id}" ${state.tab === id ? "" : "hidden"}>${html}</div>`).join("")}
+  </div>`;
 }
 
-const shareBtn = () => `<button id="share">Copy share link</button><span class="hint" id="sharemsg">The link carries these findings after the "#", which is never sent to any server. Anyone with the link can see them.</span>`;
+// ---------- result: compare, multiple ----------
 
-function compareHtml() {
+function compareResult() {
   const c = compareAssessments(state.cmp.a, state.cmp.b);
-  if (!c.shares.length)
-    return `<div class="card"><h2>Comparison</h2><p class="sub">The two reports record the same findings, so they give the same result (${c.a.whole}%).</p></div>`;
+  if (!c.shares.length) return `<div class="panel result"><p class="eyebrow">Two reports, same limb</p><p class="verdict"><span class="big">${c.a.whole}</span><span class="pct">%</span></p><p class="hint">Both reports record the same findings.</p></div>`;
   const max = Math.max(...c.shares.map((s) => Math.abs(s.points)), Math.abs(c.rounding), 1);
-  const bar = (v: number) => `<span class="sbar ${v < 0 ? "neg" : "pos"}" style="width:${(Math.abs(v) / max) * 100}%"></span>`;
   const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
-  const rows = c.shares
-    .map((s) => `<tr><td>${esc(s.label)}<div class="f">${esc(s.from)} → ${esc(s.to)}</div></td><td class="n">${sign(s.points)}</td><td class="sb">${bar(s.points)}</td></tr>`)
-    .join("");
-  const round = Math.abs(c.rounding) >= 0.005 ? `<tr><td>Rounding each total to a whole number<div class="f">${fmt(c.a.exact)} → ${c.a.whole}, ${fmt(c.b.exact)} → ${c.b.whole}</div></td><td class="n">${sign(c.rounding)}</td><td class="sb">${bar(c.rounding)}</td></tr>` : "";
+  const row = (label: string, sub: string, pts: number) =>
+    `<li><div class="sh-l"><span>${esc(label)}</span><small>${esc(sub)}</small></div><div class="sh-b"><span class="bar ${pts < 0 ? "neg" : "pos"}" style="--s:${Math.abs(pts) / max}"></span></div><span class="num">${sign(pts)}</span></li>`;
+  const rows = c.shares.map((s) => row(s.label, `${s.from} → ${s.to}`, s.points)).join("") + (Math.abs(c.rounding) >= 0.005 ? row("Rounding to whole numbers", `${fmt(c.a.exact)} → ${c.a.whole}, ${fmt(c.b.exact)} → ${c.b.whole}`, c.rounding) : "");
   const top = c.shares[0]!;
-  return `<div class="card">
-    <div class="printhead">Show the Working · comparison of two assessments · audit of arithmetic, not a certificate · ${esc(SOURCE.title)}</div>
-    <h2>Comparison</h2>
-    <p class="verdict"><span class="num">${c.a.whole}%</span> → <span class="num">${c.b.whole}%</span> <small>(${sign(c.gapWhole)} points)</small></p>
-    <p class="sub">Middle readings of each report under the same rules. Legal range: report 1 ${c.a.range.lo}–${c.a.range.hi}%, report 2 ${c.b.range.lo}–${c.b.range.hi}%. ${
-      c.rangesOverlap ? "The ranges overlap, so part of the gap could be reading choices alone." : "The ranges do not overlap: the gap comes from different findings, not from how the rules were read."
-    }</p>
+  return `<div class="panel result">
+    <div class="printhead">Show the Working · comparison of two assessments · audit of arithmetic, not a certificate</div>
+    <p class="eyebrow">Two reports, same limb</p>
+    <p class="verdict"><span class="big"><span data-count="${c.a.whole}">${c.a.whole}</span>%</span><span class="arrow">→</span><span class="big"><span data-count="${c.b.whole}">${c.b.whole}</span>%</span></p>
+    <span class="pill ${c.rangesOverlap ? "warn" : "bad"}">${Math.abs(c.gapWhole)} points apart · ${c.rangesOverlap ? "ranges overlap" : "different findings, not different readings"}</span>
+    <div class="insight">${ICON.flag}<p>The biggest single cause is <b>${esc(top.label.toLowerCase())}</b> (${sign(top.points)} points).</p></div>
     <h3>Where the ${Math.abs(c.gapWhole)} points come from</h3>
-    <table class="sheet shares"><thead><tr><th>Finding that changed</th><th>Points</th><th></th></tr></thead><tbody>${rows}${round}
-      <tr class="total"><td>Total</td><td class="n">${sign(c.gapWhole)}</td><td></td></tr></tbody></table>
-    <p class="hint">The biggest single cause is <b>${esc(top.label.toLowerCase())}</b> (${sign(top.points)} points). Each share is the finding's average effect over every order in which the changes could be made (Shapley values${c.exactShapley ? ", computed exactly" : ", estimated from 4,000 random orders"}), so shares add up to the gap and the combining formula's overlaps are split fairly. Every value is re-scored by the same engine as the rest of this page.</p>
-    <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the comparison</button>${shareBtn()}</div>
+    <ul class="shares">${rows}</ul>
+    <details class="more"><summary>How the gap is split</summary><p class="fine">Each share is the finding's average effect over every order in which the changes could be made (Shapley values${c.exactShapley ? ", computed exactly" : ", estimated from 4,000 random orders"}). Shares add up to the gap, and overlaps from the combining formula are split fairly. Legal ranges: report 1 ${c.a.range.lo}–${c.a.range.hi}%, report 2 ${c.b.range.lo}–${c.b.range.hi}%.</p></details>
+    <div class="actions noprint"><button class="btn primary" id="print">${ICON.print}Print</button><button class="btn" id="share">${ICON.link}Copy share link</button></div>
+    <p class="hint" id="sharemsg"></p>
+  </div>`;
+}
+
+function multipleResult() {
+  const m = combineMultiple(nums(state.multiple).map((n) => Math.min(100, n)));
+  let acc = m.counted[0] ?? 0;
+  const steps = m.counted
+    .slice(1)
+    .map((b) => {
+      const next = acc + (b * (100 - acc)) / 100;
+      const line = `<li><span class="mono">${fmt(acc)} + ${b} × (100 − ${fmt(acc)}) / 100</span><span class="num">${fmt(next)}</span></li>`;
+      acc = next;
+      return line;
+    })
+    .join("");
+  return `<div class="panel result">
+    <p class="eyebrow">Combined percentage</p>
+    <p class="verdict ${m.whole >= 40 ? "ok" : "bad"}"><span class="big"><span data-count="${m.whole}">${m.whole}</span></span><span class="pct">%</span></p>
+    <span class="pill ${m.whole >= 40 ? "ok" : "bad"}">${m.whole >= 40 ? "At or above 40%" : "Below 40%"}</span>
+    <p class="hint">Counted: ${m.counted.join(", ") || "none"}${m.ignored.length ? ` · not counted (under 25%): ${m.ignored.join(", ")}` : ""}</p>
+    ${steps ? `<ul class="steps">${steps}</ul>` : ""}
+    <p class="fine">Formula as reported by <a href="https://www.business-standard.com/india-news/centre-notifies-revised-disability-assessment-norms-for-8-categories-126112000299_1.html" target="_blank" rel="noopener">Business Standard</a> (40% + 30% = 58%). The Gazette page is not yet pinned here.</p>
   </div>`;
 }
 
 function resultHtml() {
   if (state.kind === "other")
-    return `<div class="card"><div class="notcovered">This tool covers locomotor (arm and leg) disability only. Vision, hearing, intellectual, mental illness and other sections use different methods. We won't guess.</div></div>`;
-  if (state.kind === "multiple") {
-    const m = combineMultiple(nums(state.multiple).map((n) => Math.min(100, n)));
-    const steps = m.counted.slice(1).reduce<{ a: number; lines: string[] }>(
-      (acc, b) => {
-        const next = acc.a + (b * (100 - acc.a)) / 100;
-        acc.lines.push(`<tr><td>${fmt(acc.a)} + ${b} × (100 − ${fmt(acc.a)}) / 100</td><td class="n">${fmt(next)}</td></tr>`);
-        acc.a = next;
-        return acc;
-      },
-      { a: m.counted[0] ?? 0, lines: [] },
-    );
-    return `<div class="card"><h2>Combined</h2>
-      <p class="verdict ${m.whole >= 40 ? "always" : "never"}">Combined <span class="num">${m.whole}%</span></p>
-      <p class="sub">Counted: ${m.counted.join(", ") || "none"}${m.ignored.length ? `. Ignored (under 25%): ${m.ignored.join(", ")}` : ""}. Exact ${fmt(m.exact)}, capped at 100.</p>
-      <table class="sheet"><thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>${steps.lines.join("") || `<tr><td>Only one condition counts</td><td class="n">${fmt(m.exact)}</td></tr>`}</tbody></table>
-      <p class="hint">Source: the 18 Nov 2026 rules' multiple-disability formula as reported by <a href="https://www.business-standard.com/india-news/centre-notifies-revised-disability-assessment-norms-for-8-categories-126112000299_1.html" target="_blank" rel="noopener">Business Standard</a> (example 40% + 30% = 58%). The Gazette page for this formula is not yet pinned here.</p></div>`;
-  }
-  if (state.kind === "compare") return compareHtml();
-  const x = cur();
-  const board = nums(state.board);
-  const a = audit(x, board);
-  const merge = a.lowerMergeReadings
-    ? `<h3>The gap in the rules ${pdf(C.lowerMergeGap)}</h3><p class="hint">The rules score leg mobility and stability but never say how to merge them. Combining formula: ${a.lowerMergeReadings.combine.lo}–${a.lowerMergeReadings.combine.hi}%. Simple addition (capped at 90): ${a.lowerMergeReadings.sum.lo}–${a.lowerMergeReadings.sum.hi}%. The legal range covers both.</p>`
-    : "";
-  return `<div class="card">
-    <div class="printhead">Show the Working · audit of arithmetic, not a certificate · ${esc(SOURCE.title)} · printed ${new Date().toLocaleDateString()}</div>
-    <h2>Result</h2>${verdictHtml(a)}${barHtml(a, board)}${boardHtml(a, x)}
-    <h3>What decides it</h3>${decidingHtml(a)}${merge}
-    <h3>The working</h3>${sheetHtml(a)}${questionsHtml(a, x)}
-    <div class="row noprint" style="margin-top:12px"><button class="primary" id="print">Print the working</button>${shareBtn()}</div>
-  </div>${aiHtml()}`;
+    return `<div class="panel result"><p class="eyebrow">Not covered</p><p class="lead-s">This tool covers arm and leg (locomotor) disability only. Vision, hearing and the other sections use different methods. We won't guess.</p></div>`;
+  if (state.kind === "multiple") return multipleResult();
+  if (state.kind === "compare") return compareResult();
+  return limbResult(cur());
+}
+
+// ---------- evidence ----------
+
+type Overall = { answers: number; inRange: number; inRangePct: number; wrongSideOf40: number; benchmarkDecidableAnswers: number; meanPointsOutside: number; gaveARange: number };
+type Summary = { results?: Record<string, { model: string; baseline: string; overall: Overall }>; common?: { cases: number; results: Record<string, Overall> } };
+
+function evidenceHtml() {
+  const sm = summary as Summary;
+  const keys = Object.keys(sm.results ?? {});
+  const model = keys.length ? sm.results![keys[0]!]!.model : "";
+  const pick = (b: string) => {
+    const k = keys.find((k) => sm.results![k]!.baseline === b);
+    if (!k) return undefined;
+    return sm.common?.cases && sm.common.results[k] ? sm.common.results[k] : sm.results![k]!.overall;
+  };
+  const b1 = pick("B1");
+  const b2 = pick("B2");
+  const bar = (label: string, o: Overall | undefined) =>
+    o ? `<div class="ai-row"><span class="ai-l">${label}</span><span class="ai-t"><span class="ai-f" style="--s:${o.inRange / o.answers}"></span></span><span class="num">${o.inRange}/${o.answers}</span></div>` : "";
+  const ai = b1
+    ? `<div class="ev-card wide">
+        <p class="eyebrow">Why not just ask an AI?</p>
+        <h3>How often a general AI model's answer landed inside the legal range</h3>
+        ${bar("Asked plainly", b1)}${bar("With the rules pasted in", b2)}
+        <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? ` (the ${sm.common.cases} cases both prompts answered)` : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. That's why the numbers here come from code. Raw answers are in <code>eval/results/</code>.</p>
+      </div>`
+    : `<div class="ev-card wide"><p class="eyebrow">Why not just ask an AI?</p><p class="hint">Baseline not run yet.</p></div>`;
+  return `<section class="evidence" id="evidence">
+    <div class="wrap">
+      <h2 class="sec-h">How we know it's right</h2>
+      <div class="ev-grid">
+        ${ai}
+        <div class="ev-card"><span class="stat">2 bugs</span><p>found by a second calculator, written separately from the rules text, and then fixed. The two now agree or overlap on all 60 test cases.</p></div>
+        <div class="ev-card"><span class="stat">26 + 15</span><p>unit tests and browser checks run before every deploy, including the phone layout and share links.</p></div>
+        <div class="ev-card"><span class="stat">pp. 187–193</span><p>Every step links to its page and clause in the Gazette of 18 Nov 2026.</p></div>
+      </div>
+      <details class="more"><summary>What testing changed</summary>
+        <ul class="log">
+          <li>The second calculator exposed a leg reading the rules never use (it made 17 ranges too wide) and a part-inch shortening rule. Both fixed.</li>
+          <li>The first AI model we tried had been retired, and the next one ran out of tokens on long prompts. The test script now picks a current model and records failures instead of crashing.</li>
+          <li>On a phone the result sat below a long form, so the verdict now stays pinned to the bottom of the screen.</li>
+          <li>A label overlapped a marker on the live page, so it was moved.</li>
+        </ul>
+        <p class="fine">Dated log: <a href="https://github.com/debi910/show-the-working/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p>
+      </details>
+    </div>
+  </section>`;
 }
 
 // ---------- page ----------
 
+const MODES: [Kind, string, string, string][] = [
+  ["upper", "Check an arm", "Range, reasons, questions", ICON.arm],
+  ["lower", "Check a leg", "Includes the gap in the rules", ICON.leg],
+  ["compare", "Compare two reports", "Where the difference comes from", ICON.compare],
+  ["multiple", "Combine conditions", "More than one disability", ICON.combine],
+];
+
 function shell() {
-  app.innerHTML = `<div class="wrap">
-  <header class="top">
-    <div><h1>Show the Working<span class="pct">%</span></h1>
-    <p class="tag">Check the arithmetic behind an Indian locomotor disability percentage, under the rules notified on 18 Nov 2026.</p></div>
-    <div class="stamp">Audit of arithmetic<br>not a certificate</div>
-  </header>
-  <p class="story">A 40% figure decides reserved seats and posts. In 2026 one student's arm was certified at <b>60%</b> and then re-assessed at <b>32%</b> by an appellate board (<a href="https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391" target="_blank" rel="noopener">Calcutta HC, reported by LiveLaw</a>). Enter the recorded findings and see the range of whole-number results the rules allow, which finding decides the 40% line, and every step with its clause.</p>
-  <div class="samples noprint"><span class="lbl">Made-up samples</span>
-    <button data-sample="arm">Arm, dominant side</button><button data-sample="leg">Knee and ankle</button><button data-sample="multi">Two conditions</button><button data-sample="pair">Two boards, same arm</button><button data-sample="clear">Clear</button></div>
-  <div class="grid"><div class="formcol" id="form"></div><div id="result"></div></div>
-  <section class="card tested noprint">
-    <h2>How we tested it, and what testing changed</h2>
-    <table class="sheet"><thead><tr><th>Check</th><th>Result</th><th>What it changed</th></tr></thead><tbody>
-      <tr><td>A second calculator, written separately from the Gazette text alone, run on the same 60 made-up cases</td><td class="n">v1: 22/60 identical<br>v2: 27/60 identical<br>60/60 overlap</td><td>Found two mistakes in v1: a "take the higher of mobility and stability" reading the rules never use (it made 17 leg ranges too wide) and part-inch shortening. Both fixed. The 33 cases that still differ do so only because the second calculator rounds at every step, which the rules do not ask for.</td></tr>
-      <tr><td>A general AI model asked the same cases (panel above)</td><td class="n">2/30 vs 19/30<br>inside the range (same 30 cases)</td><td>Why this page computes with code and uses no AI for numbers.</td></tr>
-      <tr><td>Figure explainer: every suggested change is replayed from scratch and re-scored</td><td class="n">5 unit tests</td><td>Only changes that really make the figure lawful are shown.</td></tr>
-      <tr><td>Report comparison: shares must add up to the gap and flip sign when the two reports are swapped</td><td class="n">6 unit tests</td><td>Checks the fairness properties the Shapley split promises.</td></tr>
-      <tr><td>Browser test of the whole page, including phone width and reopening a share link</td><td class="n">15 checks</td><td>On a phone the result sat below a long form, so the verdict now stays pinned to the bottom of the screen. A label overlap seen on the live page was moved.</td></tr>
-    </tbody></table>
-    <p class="hint">Dated log of every change: <a href="https://github.com/debi910/show-the-working/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>. Code and test data: <a href="https://github.com/debi910/show-the-working" target="_blank" rel="noopener">GitHub</a>.</p>
-  </section>
-  <footer>
-    <p><b>Source:</b> <a href="${SOURCE.url}" target="_blank" rel="noopener">${esc(SOURCE.title)}</a>, Annexure (Locomotor, Section A), printed pp.187–193 (listed on the <a href="${SOURCE.listing}" target="_blank" rel="noopener">DEPwD documents page</a>). Page links open the PDF at that page where the viewer supports it.</p>
-    <table><tr><th>Part</th><th>Status</th></tr>
-      <tr><td>Rules arithmetic (limbs)</td><td>Real: transcribed from the Gazette, every step cited</td></tr>
-      <tr><td>Multiple-disability formula</td><td>Real formula, cited from news reports; Gazette page not yet pinned</td></tr>
-      <tr><td>Sample patients and 60 test cases</td><td>Proxy: made up, not any real person</td></tr>
-      <tr><td>Form A/B activity names</td><td>Not shown: labelled Activity 1–10</td></tr>
-      <tr><td>Vision, hearing and other sections</td><td>Not covered</td></tr></table>
-    <p>This page checks arithmetic only. It does not examine anyone, and it is not medical or legal advice. Nothing you type leaves your browser.</p>
-  </footer></div><div id="mobilebar" class="noprint"></div>`;
+  app.innerHTML = `
+  <header class="nav"><div class="wrap nav-in">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">%</span>Show the Working</a>
+    <nav><a href="#tool">Tool</a><a href="#evidence">Evidence</a><a href="https://github.com/debi910/show-the-working" target="_blank" rel="noopener">GitHub</a></nav>
+  </div></header>
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">India · disability assessment rules of 18 Nov 2026</p>
+    <h1>See the maths behind a disability percentage.</h1>
+    <p class="lede">40% decides reserved college seats and jobs. One student's arm was put at 60%, then at 32% by a second board (<a href="https://www.livelaw.in/high-court/calcutta-high-court/neet-medical-board-cannot-reassess-disability-percentage-in-candidate-with-benchmark-disabilities-calcutta-high-court-551391" target="_blank" rel="noopener">LiveLaw</a>). Enter what the doctors recorded and see what the rules really allow.</p>
+  </div></section>
+  <main id="tool" class="wrap">
+    <div class="modes" id="modes"></div>
+    <div class="examples noprint"><span>Examples (made up)</span>
+      <button class="link" data-sample="arm">Arm, dominant side</button>
+      <button class="link" data-sample="leg">Knee and ankle</button>
+      <button class="link" data-sample="pair">Two boards, same arm</button>
+      <button class="link" data-sample="multi">Two conditions</button>
+      <button class="link" data-kind="other">Vision, hearing, other</button>
+    </div>
+    <div class="work">
+      <div class="formcol" id="form"></div>
+      <aside class="rescol"><div id="result"></div></aside>
+    </div>
+  </main>
+  ${evidenceHtml()}
+  <footer class="foot"><div class="wrap">
+    <div class="stamp">Audit of arithmetic · not a certificate</div>
+    <p>Source: <a href="${SOURCE.url}" target="_blank" rel="noopener">${esc(SOURCE.title)}</a>, locomotor section, printed pages 187–193 (<a href="${SOURCE.listing}" target="_blank" rel="noopener">DEPwD documents</a>).</p>
+    <details class="more"><summary>What's real and what's made up</summary>
+      <table class="mini"><tr><td>Rules arithmetic for arms and legs</td><td>Real, transcribed and cited step by step</td></tr>
+      <tr><td>Combining several conditions</td><td>Real formula, cited from news reports; Gazette page not yet pinned</td></tr>
+      <tr><td>Examples and the 60 test cases</td><td>Made up. No real person's findings are public</td></tr>
+      <tr><td>Form A/B activity names</td><td>Not shown; numbered 1–10</td></tr>
+      <tr><td>Vision, hearing, other sections</td><td>Not covered</td></tr></table>
+    </details>
+    <p class="fine">Checks arithmetic only. Not medical or legal advice. Nothing you type is sent anywhere.</p>
+  </div></footer>
+  <div id="mobilebar" class="noprint hidden"></div>`;
 }
 
+let animateNext = true; // count-up and entrance only when the view changes, never while typing
+
+function renderModes() {
+  document.getElementById("modes")!.innerHTML = MODES.map(
+    ([k, t, d, i]) => `<button class="mode" data-kind="${k}" aria-pressed="${state.kind === k}"><span class="mode-i">${i}</span><span class="mode-t">${t}</span><span class="mode-d">${d}</span></button>`,
+  ).join("");
+}
 function renderForm() {
   document.getElementById("form")!.innerHTML = formHtml();
 }
+function countUp(root: HTMLElement) {
+  if (reduceMotion()) return;
+  root.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+    const to = Number(el.dataset.count);
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 600);
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 4))));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = "0";
+    requestAnimationFrame(tick);
+  });
+}
 function renderResult() {
-  document.getElementById("result")!.innerHTML = resultHtml();
-  if (touched) history.replaceState(null, "", encodeState());
-  // Phones: the result sits below a long form, so keep the verdict in view with a jump link.
-  const v = document.querySelector("#result .verdict");
+  const root = document.getElementById("result")!;
+  root.innerHTML = resultHtml();
+  root.classList.remove("enter");
+  // phone bar copies the final verdict before the count-up starts
+  const v = root.querySelector(".verdict");
   const bar = document.getElementById("mobilebar")!;
-  bar.innerHTML = v ? `<a href="#result">${v.innerHTML} <span>see the working ↓</span></a>` : "";
-  bar.className = v ? (v.className.replace("verdict", "").trim() || "") : "hidden";
+  bar.innerHTML = v ? `<a href="#result"><span class="mb-v">${v.textContent}</span><span>See why ↓</span></a>` : "";
+  bar.className = v ? "noprint" : "noprint hidden";
+  if (animateNext) {
+    void root.offsetWidth;
+    root.classList.add("enter");
+    countUp(root);
+    animateNext = false;
+  }
+  if (touched) history.replaceState(null, "", encodeState());
+}
+function updateSummaries() {
+  if (state.kind === "upper" || state.kind === "lower" || state.kind === "compare")
+    for (const [id, text] of Object.entries(sums(cur()))) {
+      const el = document.querySelector(`[data-sum="${id}"]`);
+      if (el) el.textContent = text;
+    }
+}
+function renderAll() {
+  renderModes();
+  renderForm();
+  renderResult();
 }
 
 shell();
-renderForm();
-renderResult();
+renderAll();
 
 app.addEventListener("input", (ev) => {
   const el = ev.target as HTMLElement;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement) || !el.dataset.k) return;
   touched = true;
-  const rerenderForm = readField(el);
-  if (rerenderForm) renderForm();
+  if (readField(el)) renderForm();
+  updateSummaries();
   renderResult();
 });
+app.addEventListener(
+  "toggle",
+  (ev) => {
+    const d = ev.target as HTMLDetailsElement;
+    if (d.dataset?.sec) d.open ? open.add(d.dataset.sec) : open.delete(d.dataset.sec);
+  },
+  true,
+);
 app.addEventListener("click", (ev) => {
   const t = (ev.target as HTMLElement).closest("button");
   if (!t) return;
   if (t.id === "print") return window.print();
-  if (t.id !== "share") touched = true;
   if (t.id === "share") {
     const url = location.origin + location.pathname + encodeState();
     const msg = document.getElementById("sharemsg")!;
-    navigator.clipboard?.writeText(url).then(
-      () => (msg.textContent = "Link copied. It holds these findings; share it only with people you trust."),
-      () => (msg.textContent = url),
-    ) ?? (msg.textContent = url);
+    const done = () => (msg.textContent = "Link copied. It holds these findings, so share it only with people you trust.");
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => (msg.textContent = url));
+    else msg.textContent = url;
     return;
   }
+  if (t.dataset.tab) {
+    state.tab = t.dataset.tab as Tab;
+    const tabs = t.parentElement!;
+    tabs.style.setProperty("--i", String([...tabs.querySelectorAll("button")].indexOf(t)));
+    tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b === t)));
+    document.querySelectorAll<HTMLElement>(".tabpanel").forEach((p) => (p.hidden = p.dataset.panel !== state.tab));
+    return;
+  }
+  touched = true;
+  animateNext = true;
   if (t.dataset.kind) state.kind = t.dataset.kind as Kind;
-  if (t.dataset.side) state.cmp.side = t.dataset.side as "a" | "b";
+  if (t.dataset.side) {
+    state.cmp.side = t.dataset.side as "a" | "b";
+    animateNext = false;
+  }
   if (t.dataset.cmplimb && t.dataset.cmplimb !== state.cmp.a.limb)
     state.cmp = t.dataset.cmplimb === "upper" ? { side: "a", a: emptyUpper(), b: emptyUpper() } : { side: "a", a: emptyLower(), b: emptyLower() };
   const s = t.dataset.sample;
@@ -540,7 +707,15 @@ app.addEventListener("click", (ev) => {
     const [a, b] = sampleReportPair();
     Object.assign(state, { kind: "compare", cmp: { side: "a", a, b } });
   }
-  if (s === "clear") Object.assign(state, { upper: emptyUpper(), lower: emptyLower(), multiple: "", board: "", cmp: { side: "a", a: emptyUpper(), b: emptyUpper() } });
-  renderForm();
-  renderResult();
+  if (s === "clear") {
+    if (state.kind === "upper") state.upper = emptyUpper();
+    if (state.kind === "lower") state.lower = emptyLower();
+    if (state.kind === "multiple") state.multiple = "";
+    if (state.kind === "compare") {
+      const mk = state.cmp.a.limb === "upper" ? emptyUpper : emptyLower;
+      state.cmp = { side: "a", a: mk(), b: mk() };
+    }
+    if (state.kind === "upper" || state.kind === "lower") state.board = "";
+  }
+  renderAll();
 });

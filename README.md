@@ -96,7 +96,7 @@ Code: MIT.
 
 - **Team:** solo entry by debi910. Debi chose the problem, approved scope at each stage, ran the AI baseline on their own Groq key, and tested the app.
 - **AI help:** research, code and tests were written with Claude (Anthropic) as an AI pair programmer, working from Debi's brief and decisions. `openai/gpt-oss-120b` on Groq is used only in `eval/` as the baseline being compared against; the app itself makes no AI calls.
-- **Open-source tools:** TypeScript, Vite, Vitest, tsx, puppeteer-core (browser test), GitHub Actions and Pages. No code was reused from earlier projects.
+- **Open-source tools:** TypeScript, Vite, Vitest, tsx, puppeteer-core (browser test), GitHub Actions and Pages. Fonts: Inter and JetBrains Mono (SIL Open Font Licence, via Fontsource). Motion and interaction rules follow Emil Kowalski's public design guidance (github.com/emilkowalski/skills); no code was copied from it. No code was reused from earlier projects.
 - **Data:** Government of India Gazette (see Data sources). The 60 test cases and samples are made up.
 
 ## Built during the event

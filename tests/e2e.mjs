@@ -27,13 +27,15 @@ try {
   await p.setViewport({ width: 1280, height: 900 });
   await p.goto(`http://localhost:${PORT}/`, { waitUntil: "networkidle0" });
   const text = (sel) => p.$eval(sel, (e) => e.textContent.replace(/\s+/g, " ").trim());
-  const click = async (label) => (await p.$$(`xpath/.//button[normalize-space()='${label}']`))[0].click();
+  const settle = () => sleep(900); // let the count-up animation finish before reading numbers
+  const click = async (label) => { (await p.$$(`xpath/.//button[normalize-space()='${label}']`))[0].click(); await settle(); };
+  await settle();
 
   // 1. Arm sample with the two board figures from the story
   let v = await text(".verdict");
   check("arm sample legal range 37–48%", v.includes("37–48%"), v);
   let r = await text("#result");
-  check("60% flagged above the range", r.includes("60% is above the legal range"), r.slice(0, 120));
+  check("60% flagged above the range", r.includes("60% can't come from these findings"), r.slice(0, 120));
   check("32% explained by onset recorded as congenital", r.includes("Onset: acquired → congenital"), "");
   check("questions for the board are listed", r.includes("Questions to ask the board"), "");
   await p.screenshot({ path: "docs/screenshots/01-arm-range.png" });
@@ -43,6 +45,7 @@ try {
 
   // 2. Untick dominant arm: the +10 goes, range drops by 10
   await p.$eval("input[data-k='dominant']", (e) => e.click());
+  await settle();
   v = await text(".verdict");
   check("non-dominant arm drops to 27–38%", v.includes("27–38%"), v);
 
@@ -52,7 +55,7 @@ try {
   check("leg sample legal range 30–50%", v.includes("30–50%"), v);
   r = await text("#result");
   check("leg shows the mobility/stability gap", r.includes("never say how to merge"), "");
-  await (await p.$(".deciding")).scrollIntoView();
+  await (await p.$(".note.warn")).scrollIntoView();
   await p.screenshot({ path: "docs/screenshots/03-leg-gap.png" });
 
   // 4. Multiple disabilities
@@ -74,6 +77,7 @@ try {
   const p2 = await browser.newPage();
   p2.on("pageerror", (e) => errors.push(e.message));
   await p2.goto(url, { waitUntil: "networkidle0" });
+  await sleep(900);
   const v2 = await p2.$eval(".verdict", (e) => e.textContent.replace(/\s+/g, " ").trim());
   check("share link reopens the same result", v2 === v, v2);
   await p2.close();
@@ -85,7 +89,7 @@ try {
   // 6. Phone width: no sideways scroll
   await click("Arm, dominant side");
   await p.setViewport({ width: 390, height: 844, isMobile: true });
-  await sleep(200);
+  await sleep(400);
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check("no sideways scroll at 390px wide", overflow <= 1, `${overflow}px`);
   await p.screenshot({ path: "docs/screenshots/04-phone.png" });

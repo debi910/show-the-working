@@ -2,7 +2,7 @@
 
 **Check the arithmetic behind an Indian locomotor disability percentage, under the rules notified on 18 Nov 2026. See the range the rules give, the one finding that decides the 40% line, and every step with its clause.**
 
-Live: **https://debi910.github.io/show-the-working/**
+Live: **https://debi910.github.io/show-the-working/** · Demo video (2:15): **https://youtu.be/kh0CPwVBfYM**
 
 **Who it's for:** a person (or their lawyer or a disability rights group) holding a board's assessment sheet who wants to know whether the percentage follows from what the doctors recorded, and what to ask the board.
 

@@ -8,6 +8,7 @@ import { compareAssessments } from "./engine/compare";
 import { bodyMapHtml, updateBodyMap } from "./bodymap";
 import { sampleArm, sampleLeg, sampleMultiple, sampleReportPair } from "./samples";
 import summary from "../eval/results/summary.json";
+import sonnet from "../eval/results/sonnet/summary.json";
 
 // AI explains, code computes: every number on this page comes from src/engine. Nothing here calls a model.
 
@@ -522,6 +523,7 @@ function evidenceHtml() {
   };
   const b1 = pick("B1");
   const b2 = pick("B2");
+  const sn = (sonnet as unknown as { results: Record<"B1" | "B2", Overall> }).results;
   const bar = (label: string, o: Overall | undefined) =>
     o ? `<div class="ai-row"><span class="ai-l">${label}</span><span class="ai-t"><span class="ai-f" style="--s:${o.inRange / o.answers}"></span></span><span class="num">${o.inRange}/${o.answers}</span></div>` : "";
   const ai = b1
@@ -529,7 +531,13 @@ function evidenceHtml() {
         <p class="eyebrow">Why not just ask an AI?</p>
         <h3>How often an open AI model's answer landed inside the range</h3>
         ${bar("Asked plainly", b1)}${bar("With the rules pasted in", b2)}
-        <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? (sm.common.cases === b1.answers ? ` (all ${sm.common.cases})` : ` (the ${sm.common.cases} cases both prompts answered)`) : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. Frontier models (Claude, Gemini, GPT) were not tested and may do better; even so, a chat answer gives one number with no range or clause trail. That's why the numbers here come from code. Raw answers are in <code>eval/results/</code>.</p>
+        <p class="fine">${esc(model)} via Groq, temperature 0, same made-up cases${sm.common?.cases ? (sm.common.cases === b1.answers ? ` (all ${sm.common.cases})` : ` (the ${sm.common.cases} cases both prompts answered)`) : ""}. Asked plainly, it put the person on the wrong side of 40% in ${b1.wrongSideOf40} of ${b1.benchmarkDecidableAnswers} cases. Raw answers are in <code>eval/results/</code>.</p>
+      </div>
+      <div class="ev-card wide">
+        <p class="eyebrow">And a frontier model?</p>
+        <h3>Claude Sonnet 5.5, the free-tier model, on the same 60 cases</h3>
+        ${bar("Asked plainly", sn.B1)}${bar("With the rules pasted in", sn.B2)}
+        <p class="fine">Asked plainly, it guessed low and put the person on the wrong side of 40% in ${sn.B1.wrongSideOf40} of ${sn.B1.benchmarkDecidableAnswers} cases. Given the seven Gazette pages, it was right in ${sn.B2.inRange} of ${sn.B2.answers}, but gave a range for only ${sn.B2.gaveARange} and no "what would change it". So a strong model can do the arithmetic if someone hands it the exact rules; most people won't. One run, all cases in one prompt, temperature not set. Gemini and GPT were not tested. Answers in <code>eval/results/sonnet/</code>.</p>
       </div>`
     : `<div class="ev-card wide"><p class="eyebrow">Why not just ask an AI?</p><p class="hint">Baseline not run yet.</p></div>`;
   return `<section class="evidence" id="evidence">
